@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Panorama des cépages</title>
+<style>
+:root{--bg:#faf7f2;--surface:#ffffff;--surface2:#f1ebe2;--text:#23201c;--muted:#5c544c;--border:#d8cfc3;--blanc:#7a5b08;--blanc-bg:#f7edcb;--rouge:#8b1e2f;--rouge-bg:#f6e0e3;--link:#8b1e2f;--focus:#1d5fc4;--on:#3a332d;--seg-off:#ebe4d8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#191614;--surface:#23201d;--surface2:#2e2925;--text:#f2ede7;--muted:#c4baaf;--border:#4a423b;--blanc:#ebcf74;--blanc-bg:#3a3120;--rouge:#f3a9b4;--rouge-bg:#43242a;--link:#f3a9b4;--focus:#8db6ff;--on:#e6ded4;--seg-off:#3a342f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#191614;--surface:#23201d;--surface2:#2e2925;--text:#f2ede7;--muted:#c4baaf;--border:#4a423b;--blanc:#ebcf74;--blanc-bg:#3a3120;--rouge:#f3a9b4;--rouge-bg:#43242a;--link:#f3a9b4;--focus:#8db6ff;--on:#e6ded4;--seg-off:#3a342f;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--link);text-underline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.muted{color:var(--muted)}
+.ico{flex:none}
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));display:flex;flex-wrap:nowrap;gap:8px;align-items:center}
+.topbar h1{order:-2;font-size:1rem;margin:0;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media (min-width:600px){.topbar h1{position:static;width:auto;height:auto;overflow:visible;clip:auto;margin-right:8px}}
+.search{position:relative;flex:1 1 auto;min-width:0;order:-1}
+[id]{scroll-margin-top:84px}
+.search input{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
+.icon-btn{min-width:44px;min-height:44px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 8px;gap:6px;font:inherit;font-size:.9rem}
+.search-results{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-height:70vh;overflow:auto;padding:4px 0;z-index:30}
+.sr-group h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:10px 12px 2px}
+.sr-item{display:block;padding:10px 12px;min-height:44px;text-decoration:none;color:var(--text)}
+.sr-item:hover,.sr-item:focus{background:var(--surface2)}
+.sr-sub{display:block;font-size:.875rem;color:var(--muted)}
+main{max-width:980px;margin:0 auto;padding:12px 12px 104px}
+main:focus{outline:none}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(7,1fr);background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;font-size:11px;line-height:1.15;color:var(--muted);text-decoration:none;padding:4px 1px;text-align:center}
+.tabbar a[aria-current="page"]{color:var(--link);font-weight:700}
+@media (min-width:900px){.tabbar{top:0;bottom:0;right:auto;width:100px;grid-template-columns:1fr;grid-auto-rows:min-content;border-top:0;border-right:1px solid var(--border);padding-top:76px}.tabbar a{min-height:66px;font-size:13px}body{padding-left:100px}main{padding-bottom:48px}#toast{bottom:24px}}
+h2{font-size:1.4rem;margin:8px 0 10px;line-height:1.25}
+h3{font-size:1.12rem;margin:20px 0 8px}
+h4{font-size:1rem;margin:14px 0 6px}
+.lead{color:var(--muted);margin:0 0 12px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px}
+.stack>*+*{margin-top:12px}
+.btn{min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;text-align:left;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--link);color:var(--surface);border-color:var(--link);font-weight:600}
+.btn-big{display:flex;width:100%;min-height:58px;font-size:1.05rem}
+.btn-ghost{background:transparent;border-style:dashed}
+.btn-blanc{border-left:6px solid var(--blanc)}
+.btn-rouge{border-left:6px solid var(--rouge)}
+.choice-list{display:grid;gap:10px}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.trail{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.chip{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);font-size:.95rem}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.8rem;font-weight:600;border:1px solid var(--border);vertical-align:middle;white-space:nowrap}
+.badge-blanc{background:var(--blanc-bg);color:var(--blanc);border-color:transparent}
+.badge-rouge{background:var(--rouge-bg);color:var(--rouge);border-color:transparent}
+.badge-ajout{background:var(--surface2);color:var(--text)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.gauge{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}
+.g-label{min-width:7.2em}
+.segs{display:inline-flex;gap:3px}
+.seg{width:18px;height:12px;border-radius:3px;background:var(--seg-off);border:1px solid var(--border)}
+.seg.on{background:var(--on);border-color:var(--on)}
+.seg.half{background:repeating-linear-gradient(45deg,var(--on) 0 2px,transparent 2px 5px);border-color:var(--on)}
+.is-blanc .seg.on{background:var(--blanc);border-color:var(--blanc)}
+.is-blanc .seg.half{background:repeating-linear-gradient(45deg,var(--blanc) 0 2px,transparent 2px 5px);border-color:var(--blanc)}
+.is-rouge .seg.on{background:var(--rouge);border-color:var(--rouge)}
+.is-rouge .seg.half{background:repeating-linear-gradient(45deg,var(--rouge) 0 2px,transparent 2px 5px);border-color:var(--rouge)}
+.g-note{font-size:.875rem;color:var(--muted)}
+.mini{display:block;margin-top:6px}
+.mini .gauge{margin:2px 0;font-size:.875rem}
+.mini .seg{width:12px;height:9px}
+.mini .g-label{min-width:6.4em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cep-card{display:block;text-decoration:none;color:var(--text)}
+.cep-card:hover{border-color:var(--link)}
+.cep-card h3{margin:0;font-size:1.1rem}
+.card-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.markers{display:block;color:var(--muted);margin:6px 0 0}
+.is-blanc.cep-card{border-top:4px solid var(--blanc)}
+.is-rouge.cep-card{border-top:4px solid var(--rouge)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px;align-items:flex-end}
+.controls label,.field{display:flex;flex-direction:column;font-size:.9rem;color:var(--muted);gap:4px}
+.controls .grow{flex:1 1 220px}
+.field{margin:8px 0}
+select,input[type="search"],input[type="text"]{min-height:44px;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:12px;background:var(--surface);margin:8px 0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+thead th{background:var(--surface2);font-weight:700}
+tbody th{font-weight:600}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:36px}
+th button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.acc{border:1px solid var(--border);border-radius:12px;background:var(--surface);margin:10px 0}
+.acc>h3,.acc>h4{margin:0;font-size:1rem}
+.acc-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:50px;padding:10px 14px;background:none;border:0;color:var(--text);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.acc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.acc-panel{padding:0 14px 12px}
+.verre{border-left:6px solid var(--on)}
+.is-blanc .verre{border-left-color:var(--blanc)}
+.is-rouge .verre{border-left-color:var(--rouge)}
+.verre h3{margin-top:0}
+.indices{margin:0}
+.indices>div{padding:6px 0;border-bottom:1px solid var(--border)}
+.indices>div:last-child{border-bottom:0}
+.indices dt{font-weight:700}
+.indices dd{margin:0}
+.conf{padding-left:1.2em;margin:6px 0}
+.conf li{margin:4px 0}
+.tablist{display:flex;gap:6px;overflow-x:auto;margin:4px 0 12px;padding-bottom:4px}
+.tab{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:600}
+fieldset{border:1px solid var(--border);border-radius:12px;padding:8px 12px 12px;margin:10px 0}
+legend{font-weight:700;padding:0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.check-chip{position:relative}
+.check-chip input{position:absolute;opacity:0;width:1px;height:1px}
+.check-chip span{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);cursor:pointer}
+.check-chip input:checked+span{background:var(--text);color:var(--bg);border-color:var(--text)}
+.check-chip input:checked+span::before{content:"\2713"}
+.check-chip input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.origin{font-size:.75rem;padding:1px 6px;border-radius:6px;border:1px solid currentColor;opacity:.85}
+.note-prudence{background:var(--surface2);border-radius:10px;padding:10px 12px;border:1px dashed var(--border);margin:10px 0}
+.term{border-bottom:1px dotted currentColor;cursor:help}
+#tooltip{position:absolute;z-index:50;max-width:290px;background:var(--text);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:.95rem;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#white-screen{position:fixed;inset:0;background:#fff;z-index:1000}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;background:var(--text);color:var(--bg);padding:10px 14px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#toast.show{opacity:1}
+.diff-row th,.diff-row td{background:var(--surface2)}
+.diff-note{display:block;font-size:.8rem;font-weight:600;color:var(--muted)}
+.hi .g-label{font-weight:700}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.pager [rel="prev"]{grid-column:1;grid-row:1}
+.pager [rel="next"]{grid-column:2;grid-row:1;justify-content:flex-end;text-align:right}
+.pager .print-btn{grid-column:1/-1;grid-row:2;justify-content:center}
+.icon-btn{white-space:nowrap;flex:none}
+.controls label{flex:1 1 140px}
+.two-col{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:560px){.two-col{grid-template-columns:1fr 1fr}}
+textarea{width:100%;min-height:96px;font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.check-line{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.check-line input{width:22px;height:22px;flex:none;accent-color:var(--link)}
+.plain-list{list-style:none;padding:0;margin:6px 0}
+.plain-list li{padding:8px 0;border-bottom:1px solid var(--border)}
+.plain-list li:last-child{border-bottom:0}
+.pair-list{list-style:none;padding:0;margin:6px 0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.pair-list .btn{width:100%}
+.plat-btns{display:flex;flex-wrap:wrap;gap:8px}
+.plat-btns a[aria-current="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.crit{border-left:6px solid var(--link)}
+.glossaire>div{padding:8px 0;border-bottom:1px solid var(--border)}
+.glossaire dt{font-weight:700}
+.glossaire dd{margin:0}
+.res-group h4{margin:10px 0 4px}
+.crumbs{margin:0}
+@media print{.topbar,.tabbar,.no-print,#toast,#tooltip{display:none!important}body{padding:0;background:#fff;color:#000}main{padding:0;max-width:none}.acc-panel[hidden]{display:block!important}.card,.acc{border-color:#999}body.print-one .seance:not(.print-target),body.print-one .ent-intro,body.print-one #h-ent{display:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <h1>Panorama des cépages</h1>
+  <button type="button" class="icon-btn" id="btn-white" data-action="white" aria-label="Écran blanc pour lire la robe" title="Écran blanc"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6"/></svg><span>Écran blanc</span></button>
+  <button type="button" class="icon-btn" id="btn-theme" data-action="theme" aria-label="Passer au thème sombre" title="Thème"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <div class="search" role="search">
+    <label for="q" class="sr-only">Rechercher un cépage, une appellation, un plat ou un terme</label>
+    <input id="q" type="search" placeholder="Rechercher" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+    <div id="search-results" class="search-results" hidden aria-label="Résultats de recherche"></div>
+  </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<nav class="tabbar" id="tabbar" aria-label="Modules"></nav>
+<div id="white-screen" hidden role="dialog" aria-modal="true" aria-label="Écran blanc. Touchez l'écran ou appuyez sur Échap pour fermer." tabindex="-1"></div>
+<div id="tooltip" role="tooltip" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:16px">Cette page a besoin de JavaScript pour fonctionner.</p></noscript>
+<script>
+(function(){
+"use strict";
+
+/* ================= DONNÉES (seule source de vérité) ================= */
+const DATA = {
+  sommaire: {
+    perimetre: "Périmètre : 15 blancs et 15 rouges en fiche courte, les autres en tableau. Ajouts : Colombard (Côtes de Gascogne), Macabeu (Cava, Rioja blanc), Grolleau (Rosé d'Anjou), Montepulciano (rouge italien de restaurant)."
+  },
+  familles: {
+    blanc: [
+      {id:"aromatiques", nom:"Aromatiques et floraux", desc:"nez explosif, acidité modérée"},
+      {id:"vifs", nom:"Vifs et minéraux", desc:"acidité haute, corps léger, peu ou pas de bois"},
+      {id:"amples", nom:"Amples et texturés", desc:"corps plein, acidité moyenne à basse, souvent boisés"},
+      {id:"liquoreux", nom:"Aptes aux liquoreux", desc:"sensibles à la pourriture noble, assez acides ou assez denses pour porter le sucre"}
+    ],
+    rouge: [
+      {id:"legers", nom:"Légers", desc:"robe translucide, tanins fins, fruit rouge"},
+      {id:"moyens", nom:"Moyens", desc:"robe plus soutenue, tanins présents sans dominer"},
+      {id:"puissants", nom:"Puissants", desc:"robe sombre, tanins fermes"}
+    ]
+  },
+  cepages: [
+    /* ---------- Blancs, niveau 1 ---------- */
+    {id:"muscat", nom:"Muscat", couleur:"blanc", niveau:1, famille:"aromatiques",
+     ou:"Alsace (sec) ; Beaumes-de-Venise, Frontignan, Rivesaltes (doux) ; Asti",
+     st:{acidite:3, corps:2, alcool:3, intensite:5}, stCtx:"sec d'Alsace",
+     indices:{nez:"le seul vin qui sente le raisin frais, avec la fleur d'oranger", bouche:"en sec, bouche plus sèche que le nez ne l'annonce ; finale légèrement amère"},
+     marqueurs:["raisin frais","fleur d'oranger"],
+     piege:"en vin doux naturel (muté à l'alcool) : abricot, miel, chaleur. Petits grains = fin, Alexandrie = lourd, Ottonel = léger",
+     confusions:[{avec:"gewurztraminer", critere:"sent le litchi et la rose et pèse plus lourd"}],
+     accord:"asperges blanches (sec) ; tarte aux abricots (doux)", gouter:"Muscat d'Alsace ; Muscat de Beaumes-de-Venise"},
+    {id:"gewurztraminer", nom:"Gewurztraminer", couleur:"blanc", niveau:1, famille:"aromatiques",
+     ou:"Alsace ; Haut-Adige", st:{acidite:2, corps:4, alcool:4, intensite:5},
+     indices:{oeil:"robe dorée dès la jeunesse", nez:"litchi et rose immédiats", bouche:"bouche grasse et chaude, finale amère et épicée"},
+     marqueurs:["litchi","rose","robe dorée"],
+     piege:"souvent un peu de sucre, rarement indiqué sur l'étiquette",
+     confusions:[{avec:"muscat", critere:"raisin frais, plus léger"},{avec:"viognier", critere:"abricot, pas de litchi"}],
+     accord:"munster ; curry jaune peu pimenté (gras et sucre calment l'épice)", gouter:"Alsace Gewurztraminer"},
+    {id:"viognier", nom:"Viognier", couleur:"blanc", niveau:1, famille:"aromatiques",
+     ou:"Condrieu ; Côte-Rôtie (avec la Syrah) ; Pays d'Oc", st:{acidite:2, corps:4, alcool:4, intensite:4},
+     indices:{nez:"abricot mûr, pêche, chèvrefeuille", bouche:"bouche huileuse, peu acide ; finale chaude et amère"},
+     marqueurs:["abricot mûr","pêche","chèvrefeuille"],
+     piege:"climat chaud = pêche au sirop ; barrique = vanille, gras",
+     confusions:[{avec:"gewurztraminer", critere:"litchi, rose"},{avec:"marsanne", critere:"nez discret, amande"}],
+     accord:"homard au beurre ; curry korma (gras contre gras, rien d'acide)", gouter:"Condrieu ; Collines rhodaniennes Viognier"},
+    {id:"sauvignon-blanc", nom:"Sauvignon blanc", couleur:"blanc", niveau:1, famille:"vifs", alias:["Sauvignon"],
+     ou:"Sancerre, Pouilly-Fumé, Touraine ; Bordeaux blanc ; Marlborough", st:{acidite:4, corps:2, alcool:3, intensite:4},
+     indices:{oeil:"reflets verts", nez:"nez « vert » immédiat : pamplemousse, bourgeon de cassis, buis", bouche:"acidité tranchante, finale amère d'écorce"},
+     marqueurs:["pamplemousse","bourgeon de cassis","buis"],
+     piege:"climat chaud = fruit de la passion ; barrique (Pessac-Léognan) = toast, gras",
+     confusions:[{avec:"gruner-veltliner", critere:"poivre blanc, texture plus ronde"}],
+     accord:"crottin de Chavignol ; ceviche (acidité contre acidité)", gouter:"Sancerre ou Touraine Sauvignon ; Marlborough"},
+    {id:"riesling", nom:"Riesling", couleur:"blanc", niveau:1, famille:"vifs",
+     ou:"Alsace ; Moselle ; Wachau ; Clare Valley", st:{acidite:5, corps:2, alcool:[1,3], intensite:4},
+     stTextes:{alcool:"Alcool 1/5 (Moselle) à 3/5 (Alsace)"},
+     indices:{oeil:"très pâle", nez:"citron vert, fleurs blanches, pierre mouillée", bouche:"acidité perçante qui fait saliver longtemps, aucun bois"},
+     marqueurs:["citron vert","fleurs blanches","pierre mouillée"],
+     piege:"hydrocarbure après 5 à 8 ans (arôme de vieillissement, pas un défaut) ; sucre fréquent en Moselle",
+     confusions:[{avec:"sauvignon-blanc", critere:"buis, herbe"},{avec:"chenin-blanc", label:"Chenin", critere:"coing, cire"}],
+     accord:"choucroute (l'acidité coupe le gras du porc)", gouter:"Alsace Riesling ; Moselle Riesling Kabinett"},
+    {id:"melon-de-bourgogne", nom:"Melon de Bourgogne", couleur:"blanc", niveau:1, famille:"vifs",
+     ou:"Muscadet", st:{acidite:4, corps:2, alcool:2, intensite:2},
+     indices:{oeil:"très pâle, fines bulles collées au verre", nez:"nez discret, citron, iode", bouche:"bouche vive et saline, léger picotement"},
+     marqueurs:["citron","iode","fines bulles"],
+     piege:"« sur lie » = mie de pain, perlant ; crus communaux = plus de gras et de noisette",
+     confusions:[{avec:"picpoul", label:"Picpoul de Pinet", critere:"plus mûr, plus d'alcool, pas de perlant"}],
+     accord:"huîtres nature (sel et acidité sans couvrir l'iode)", gouter:"Muscadet Sèvre-et-Maine sur lie"},
+    {id:"gruner-veltliner", nom:"Grüner Veltliner", couleur:"blanc", niveau:1, famille:"vifs", alias:["Grüner"],
+     ou:"Autriche (Weinviertel, Wachau, Kamptal)", st:{acidite:4, corps:3, alcool:3, intensite:3},
+     indices:{nez:"poivre blanc, lentille, céleri", bouche:"texture plus dense que le Sauvignon ; finale poivrée et amère"},
+     marqueurs:["poivre blanc","lentille","céleri"],
+     piege:"version très mûre (Smaragd) = fruits jaunes, 14 %, poivre atténué",
+     confusions:[{avec:"sauvignon-blanc", critere:"buis, cassis, pas de poivre"}],
+     accord:"escalope viennoise (l'acidité dégraisse la panure)", gouter:"Weinviertel DAC"},
+    {id:"albarino", nom:"Albariño", couleur:"blanc", niveau:1, famille:"vifs", synonymes:["Alvarinho"],
+     ou:"Rías Baixas (Galice) ; Vinho Verde (Alvarinho)", st:{acidite:4, corps:3, alcool:3, intensite:3},
+     indices:{nez:"pêche blanche, agrumes, fleurs", bouche:"acidité vive, sensation saline ; finale amère d'écorce de pamplemousse"},
+     marqueurs:["pêche blanche","agrumes","finale amère"],
+     piege:"élevage sur lies = texture crémeuse",
+     confusions:[{avec:"riesling", label:"Riesling sec", critere:"plus acide, citron vert, sans amertume"}],
+     accord:"poulpe à la galicienne ; sardines grillées", gouter:"Rías Baixas Albariño"},
+    {id:"savagnin", nom:"Savagnin", couleur:"blanc", niveau:1, famille:"vifs",
+     ou:"Jura (Vin jaune, Arbois, Côtes du Jura, Château-Chalon)", st:{acidite:5, corps:3, alcool:4, intensite:5}, stCtx:"Vin jaune",
+     indices:{oeil:"Vin jaune : robe or", nez:"noix et curry", bouche:"bouche sèche et très acide, finale interminable"},
+     marqueurs:["noix","curry"],
+     piege:"sous voile, les arômes viennent des levures du voile ; seule l'acidité trahit le cépage. Version ouillée (sans oxydation) : pomme, noisette",
+     confusions:[{avec:"palomino", label:"Fino", critere:"muté à 15 %, plus salin, moins acide"}],
+     accord:"poulet au vin jaune et aux morilles ; comté affiné", gouter:"Côtes du Jura Savagnin ouillé ; Vin jaune"},
+    {id:"chardonnay", nom:"Chardonnay", couleur:"blanc", niveau:1, famille:"amples",
+     ou:"Chablis, Côte de Beaune, Mâconnais ; Champagne ; partout dans le monde", st:{acidite:3, corps:3, alcool:3, intensite:2},
+     stNotes:{acidite:"4/5 à Chablis"},
+     indices:{nez:"aucun arôme variétal fort (pomme, poire, citron)", bouche:"bouche ronde, acidité nette"}, indNote:"on le reconnaît surtout aux traces de cave",
+     marqueurs:["pomme","poire","traces de cave"],
+     piege:"malolactique = beurre ; barrique = vanille, toast, noisette ; climat chaud = ananas",
+     confusions:[{avec:"chenin-blanc", label:"Chenin sec", critere:"plus acide, coing, cire"},{avec:"viognier", critere:"abricot, moins acide"}],
+     accord:"huîtres (Chablis) ; volaille à la crème (Meursault)", gouter:"Chablis ; Mâcon-Villages ; un Meursault ou un Pays d'Oc boisé"},
+    {id:"pinot-gris", nom:"Pinot gris", couleur:"blanc", niveau:1, famille:"amples", synonymes:["Pinot grigio"],
+     ou:"Alsace ; Italie (Pinot grigio)", st:{acidite:3, corps:4, alcool:4, intensite:3}, stCtx:"Alsace",
+     indices:{oeil:"robe dorée", nez:"poire mûre, miel, fumé", bouche:"bouche grasse, souvent un peu sucrée, finale épicée"},
+     marqueurs:["poire mûre","miel","fumé"],
+     piege:"le Pinot grigio est le même cépage récolté tôt : léger, neutre, citron",
+     confusions:[{avec:"gewurztraminer", critere:"litchi, rose"},{avec:"chardonnay", label:"Chardonnay boisé", critere:"vanille, toast"}],
+     accord:"terrine de foie gras ; volaille aux girolles", gouter:"Alsace Pinot gris ; Pinot grigio delle Venezie"},
+    {id:"marsanne", nom:"Marsanne", couleur:"blanc", niveau:1, famille:"amples",
+     ou:"Hermitage, Crozes-Hermitage, Saint-Joseph (blancs, avec la Roussanne)", st:{acidite:2, corps:4, alcool:4, intensite:2},
+     indices:{nez:"nez discret : poire, amande, cire", bouche:"bouche lourde et huileuse ; finale amère d'amande"},
+     marqueurs:["poire","amande","cire"],
+     piege:"se révèle avec l'âge (miel, noisette)",
+     confusions:[{avec:"roussanne", critere:"tisane, plus d'acidité"}],
+     accord:"quenelles sauce Nantua (texture contre texture, rien d'acide)", gouter:"Crozes-Hermitage blanc"},
+    {id:"roussanne", nom:"Roussanne", couleur:"blanc", niveau:1, famille:"amples",
+     ou:"Rhône nord (avec la Marsanne) ; Châteauneuf-du-Pape blanc ; Chignin-Bergeron (Savoie)", st:{acidite:3, corps:4, alcool:4, intensite:3},
+     indices:{nez:"tisane (tilleul, verveine), poire, coing", bouche:"bouche ample traversée d'un fil d'acidité ; finale longue"},
+     marqueurs:["tisane","poire","coing"],
+     piege:"souvent élevée en fût : vanille, gras",
+     confusions:[{avec:"marsanne", critere:"amande, cire, moins d'acidité"}],
+     accord:"Saint-Jacques au beurre noisette", gouter:"Chignin-Bergeron"},
+    {id:"chenin-blanc", nom:"Chenin blanc", couleur:"blanc", niveau:1, famille:"liquoreux", alias:["Chenin"],
+     ou:"Anjou, Savennières, Vouvray, Montlouis, Coteaux du Layon ; Afrique du Sud", st:{acidite:5, corps:3, alcool:3, intensite:3}, stCtx:"sec",
+     indices:{nez:"coing, pomme (verte à cuite), cire, miel même en sec", bouche:"acidité très haute même dans un moelleux ; texture cireuse"},
+     marqueurs:["coing","cire","miel"],
+     piege:"du sec au liquoreux selon la mention (« sec », « demi-sec », « moelleux ») ; pourriture noble = abricot, safran",
+     confusions:[{avec:"chardonnay", critere:"moins acide, beurre"},{avec:"semillon", critere:"cire aussi, beaucoup moins acide"}],
+     accord:"rillettes de Tours (Vouvray) ; tarte Tatin (Layon)", gouter:"Vouvray sec puis Vouvray demi-sec ; Coteaux du Layon"},
+    {id:"semillon", nom:"Sémillon", couleur:"blanc", niveau:1, famille:"liquoreux",
+     ou:"Sauternes, Barsac, Monbazillac (liquoreux) ; Graves, Pessac-Léognan (secs, avec le Sauvignon)", st:{acidite:3, corps:5, alcool:4, intensite:4}, stCtx:"Sauternes",
+     indices:{oeil:"liquoreux or profond", nez:"abricot confit, safran, miel, écorce d'orange ; en sec : citron, cire", bouche:"bouche onctueuse tenue par l'acidité ; en sec : texture grasse"},
+     marqueurs:["abricot confit","safran","miel"],
+     piege:"barrique fréquente : vanille, toast",
+     confusions:[{avec:"chenin-blanc", label:"Chenin liquoreux", critere:"plus acide, coing"},{avec:"petit-manseng", critere:"ananas, mangue, sans safran"}],
+     accord:"roquefort ; foie gras (sucre et acidité contre sel et gras)", gouter:"Sauternes ; Monbazillac"},
+
+    /* ---------- Blancs, niveau 2 ---------- */
+    {id:"aligote", nom:"Aligoté", couleur:"blanc", niveau:2, ou:"Bourgogne aligoté, Bouzeron", signature:"Citron, pomme verte ; acidité mordante", st:{acidite:5, corps:2}},
+    {id:"pinot-blanc", nom:"Pinot blanc", couleur:"blanc", niveau:2, ou:"Alsace, Crémant d'Alsace", signature:"Pomme, poire, amande ; rond, peu long", st:{acidite:3, corps:3}},
+    {id:"sylvaner", nom:"Sylvaner", couleur:"blanc", niveau:2, ou:"Alsace", signature:"Herbe fraîche, pomme verte ; neutre", st:{acidite:4, corps:2}},
+    {id:"chasselas", nom:"Chasselas", couleur:"blanc", niveau:2, ou:"Savoie (Crépy), Pouilly-sur-Loire, Suisse", signature:"Tilleul, amande ; perlant, très neutre", st:{acidite:2, corps:2}},
+    {id:"petit-manseng", nom:"Petit Manseng", couleur:"blanc", niveau:2, ou:"Jurançon, Pacherenc", signature:"Ananas, mangue ; sucre et acidité très vive", st:{acidite:5, corps:4}},
+    {id:"gros-manseng", nom:"Gros Manseng", couleur:"blanc", niveau:2, ou:"Jurançon sec, Côtes de Gascogne", signature:"Pamplemousse, fruits exotiques ; vif", st:{acidite:4, corps:3}},
+    {id:"muscadelle", nom:"Muscadelle", couleur:"blanc", niveau:2, ou:"Bordeaux, Bergerac (minoritaire)", signature:"Floral, musqué ; parfume les liquoreux", st:{acidite:2, corps:3}},
+    {id:"ugni-blanc", nom:"Ugni blanc", couleur:"blanc", niveau:2, ou:"Côtes de Gascogne, Cognac", signature:"Neutre, citron ; très léger", st:{acidite:4, corps:1}},
+    {id:"vermentino", nom:"Vermentino", couleur:"blanc", niveau:2, synonymes:["Rolle"], ou:"Corse, Provence", signature:"Citron, fenouil, maquis ; finale amère et saline", st:{acidite:3, corps:3}},
+    {id:"grenache-blanc", nom:"Grenache blanc", couleur:"blanc", niveau:2, ou:"Rhône sud, Roussillon", signature:"Poire, anis ; gras, chaud, peu acide", st:{acidite:2, corps:4}},
+    {id:"clairette", nom:"Clairette", couleur:"blanc", niveau:2, ou:"Languedoc, Die, Cassis", signature:"Fenouil, pomme ; s'oxyde vite", st:{acidite:2, corps:3}},
+    {id:"picpoul", nom:"Picpoul", couleur:"blanc", niveau:2, ou:"Picpoul de Pinet", signature:"Citron, salin ; vif puis rond", st:{acidite:4, corps:2}},
+    {id:"jacquere", nom:"Jacquère", couleur:"blanc", niveau:2, ou:"Savoie (Apremont, Abymes)", signature:"Pomme verte, citron ; léger, vers 11 %", st:{acidite:4, corps:1}},
+    {id:"altesse", nom:"Altesse", couleur:"blanc", niveau:2, ou:"Roussette de Savoie", signature:"Bergamote, amande ; vif, miel avec l'âge", st:{acidite:4, corps:3}},
+    {id:"mauzac", nom:"Mauzac", couleur:"blanc", niveau:2, ou:"Gaillac, Limoux", signature:"Peau de pomme ; légère amertume", st:{acidite:4, corps:2}},
+    {id:"furmint", nom:"Furmint", couleur:"blanc", niveau:2, ou:"Tokaj (Hongrie)", signature:"Coing, fumé ; acidité très haute", st:{acidite:5, corps:3}},
+    {id:"assyrtiko", nom:"Assyrtiko", couleur:"blanc", niveau:2, ou:"Santorin", signature:"Citron, fumé, salin ; très acide même à 14 %", st:{acidite:5, corps:3}},
+    {id:"verdejo", nom:"Verdejo", couleur:"blanc", niveau:2, ou:"Rueda", signature:"Herbe, fenouil ; finale amère d'amande", st:{acidite:4, corps:2}},
+    {id:"garganega", nom:"Garganega", couleur:"blanc", niveau:2, ou:"Soave", signature:"Amande, pomme ; finale amère", st:{acidite:3, corps:2}},
+    {id:"torrontes", nom:"Torrontés", couleur:"blanc", niveau:2, ou:"Argentine (Salta)", signature:"Rose, géranium ; nez de Muscat, bouche sèche et chaude", st:{acidite:3, corps:3}},
+    {id:"palomino", nom:"Palomino", couleur:"blanc", niveau:2, alias:["Fino"], ou:"Jerez", signature:"Fino : amande, pâte à pain, salin", st:{acidite:2, corps:2}},
+    {id:"colombard", nom:"Colombard", couleur:"blanc", niveau:2, ajout:"Côtes de Gascogne", ou:"Côtes de Gascogne", signature:"Pamplemousse, fruit de la passion ; simple", st:{acidite:4, corps:2}},
+    {id:"macabeu", nom:"Macabeu", couleur:"blanc", niveau:2, ajout:"Cava, Rioja blanc", ou:"Roussillon ; Cava, Rioja blanc", signature:"Neutre : fleurs blanches, amande", st:{acidite:3, corps:2}},
+
+    /* ---------- Rouges, niveau 1 ---------- */
+    {id:"gamay", nom:"Gamay", couleur:"rouge", niveau:1, famille:"legers",
+     ou:"Beaujolais (Morgon, Fleurie, Moulin-à-Vent) ; Touraine ; Côte roannaise", st:{acidite:4, tanins:2, corps:2, alcool:3, intensite:3},
+     indices:{oeil:"robe violacée", nez:"fraise, framboise, cerise acidulée, pivoine", bouche:"bouche fraîche, tanins légers, finale courte"},
+     marqueurs:["fraise","framboise","pivoine"],
+     piege:"macération carbonique = banane, bonbon anglais ; crus de garde (Morgon, Moulin-à-Vent) = cerise noire, plus de mâche, évolution proche du Pinot noir",
+     confusions:[{avec:"pinot-noir", critere:"sous-bois, tanins plus soyeux, plus long"}],
+     accord:"saucisson, charcuterie lyonnaise (fruit et acidité contre gras, tanins légers)", gouter:"Beaujolais-Villages ; Morgon"},
+    {id:"pinot-noir", nom:"Pinot noir", couleur:"rouge", niveau:1, famille:"legers",
+     ou:"Bourgogne ; Alsace ; Sancerre rouge ; Champagne ; Oregon, Central Otago", st:{acidite:4, tanins:2, corps:2, alcool:3, intensite:3},
+     indices:{oeil:"rubis pâle et translucide", nez:"cerise, framboise, sous-bois, champignon avec l'âge", bouche:"tanins fins et soyeux, bonne longueur"},
+     marqueurs:["cerise","sous-bois","tanins soyeux"],
+     piege:"climat chaud = cerise confite, plus d'alcool ; vendange entière = notes de rafle, épices",
+     confusions:[{avec:"gamay", critere:"fruit acidulé, plus court"},{avec:"nebbiolo", critere:"même robe pâle, tanins très fermes"}],
+     accord:"volaille rôtie ; œufs en meurette (tanins fins qui n'écrasent pas les chairs délicates)", gouter:"Bourgogne Pinot noir ; Sancerre rouge"},
+    {id:"cinsault", nom:"Cinsault", couleur:"rouge", niveau:1, famille:"legers",
+     ou:"Languedoc, Provence (surtout en rosé) ; Liban ; Afrique du Sud", st:{acidite:3, tanins:2, corps:2, alcool:3, intensite:3},
+     indices:{oeil:"robe claire", nez:"fraise, framboise, pivoine, amande", bouche:"souple, peu tannique"},
+     marqueurs:["fraise","pivoine","amande"],
+     piege:"rarement seul, il allège les assemblages et les rosés",
+     confusions:[{avec:"grenache", critere:"plus d'alcool, fruit plus confit"}],
+     accord:"grillades d'été, servi frais", gouter:"Pays d'Oc Cinsault"},
+    {id:"cabernet-franc", nom:"Cabernet franc", couleur:"rouge", niveau:1, famille:"moyens",
+     ou:"Chinon, Bourgueil, Saumur-Champigny ; Saint-Émilion (avec le Merlot)", st:{acidite:4, tanins:3, corps:3, alcool:3, intensite:4},
+     indices:{nez:"framboise, violette, mine de crayon, poivron vert", bouche:"tanins fins un peu crayeux, fraîcheur"},
+     marqueurs:["framboise","violette","mine de crayon"],
+     piege:"année fraîche = poivron vert très marqué ; vins de sable = légers, vins de coteau calcaire = plus structurés",
+     confusions:[{avec:"cabernet-sauvignon", critere:"cassis, tanins plus fermes, plus de corps"}],
+     accord:"rillons de Touraine ; poulet rôti", gouter:"Chinon ; Saumur-Champigny"},
+    {id:"sangiovese", nom:"Sangiovese", couleur:"rouge", niveau:1, famille:"moyens",
+     ou:"Toscane (Chianti Classico, Brunello di Montalcino, Vino Nobile di Montepulciano) ; Corse (Nielluccio)", st:{acidite:5, tanins:4, corps:3, alcool:3, intensite:3},
+     indices:{oeil:"rubis moyen, bord qui tuile vite", nez:"cerise acide, tomate séchée, origan, thé noir", bouche:"acidité haute et tanins asséchants"},
+     marqueurs:["cerise acide","tomate séchée","origan"],
+     piege:"barrique moderne = vanille, chocolat",
+     confusions:[{avec:"nebbiolo", critere:"rose, goudron, tanins encore plus fermes"},{avec:"tempranillo", critere:"moins acide, vanille et coco du chêne américain"}],
+     accord:"pâtes à la sauce tomate (l'acidité du vin répond à celle de la tomate)", gouter:"Chianti Classico ; Rosso di Montalcino"},
+    {id:"grenache", nom:"Grenache", couleur:"rouge", niveau:1, famille:"moyens", synonymes:["Garnacha","Cannonau"],
+     ou:"Rhône sud (Châteauneuf-du-Pape, Gigondas, Côtes-du-Rhône) ; Roussillon (Banyuls, Maury) ; Espagne (Garnacha) ; Sardaigne (Cannonau)", st:{acidite:2, tanins:2, corps:4, alcool:5, intensite:4},
+     indices:{oeil:"robe peu intense pour un vin si puissant, vite tuilée", nez:"fraise confite, kirsch, garrigue", bouche:"bouche chaude et ronde, tanins souples"},
+     marqueurs:["fraise confite","kirsch","garrigue"],
+     piege:"presque toujours assemblé à la Syrah et au Mourvèdre ; en vin doux naturel (Banyuls, Maury) = fruits secs, cacao",
+     confusions:[{avec:"pinot-noir", critere:"même robe claire, mais acidité haute et alcool modéré"}],
+     accord:"agneau aux herbes (la garrigue répond aux herbes) ; Banyuls et dessert au chocolat", gouter:"Côtes-du-Rhône ; Gigondas ; Maury"},
+    {id:"merlot", nom:"Merlot", couleur:"rouge", niveau:1, famille:"moyens",
+     ou:"Pomerol, Saint-Émilion, rive droite de Bordeaux ; Languedoc ; Chili", st:{acidite:3, tanins:3, corps:4, alcool:4, intensite:3},
+     indices:{nez:"prune, cerise noire, mûre, chocolat", bouche:"bouche ronde, tanins souples et veloutés, peu d'angles"},
+     marqueurs:["prune","cerise noire","chocolat"],
+     piege:"barrique (Pomerol) = vanille, moka ; climat chaud = confiture",
+     confusions:[{avec:"cabernet-sauvignon", critere:"cassis, tanins plus fermes, plus acide"},{avec:"malbec", critere:"violette, robe plus noire"}],
+     accord:"magret de canard (rondeur du vin, chair moelleuse)", gouter:"Lalande-de-Pomerol ; Pays d'Oc Merlot"},
+    {id:"tempranillo", nom:"Tempranillo", couleur:"rouge", niveau:1, famille:"moyens", synonymes:["Tinta Roriz"],
+     ou:"Rioja, Ribera del Duero, Toro ; Portugal (Tinta Roriz)", st:{acidite:3, tanins:3, corps:3, alcool:4, intensite:3},
+     indices:{nez:"cerise, fraise, prune ; vanille, coco et aneth quand il est élevé en chêne américain ; cuir et tabac avec l'âge", bouche:"finale sèche"},
+     marqueurs:["cerise","fraise","prune"],
+     piege:"vanille et coco viennent du fût, pas du raisin ; Crianza, Reserva, Gran Reserva = élevage de plus en plus long",
+     confusions:[{avec:"sangiovese", critere:"plus acide, tomate séchée"},{avec:"merlot", critere:"plus rond, sans coco"}],
+     accord:"agneau rôti ; chorizo (gras salé, tanins moyens)", gouter:"Rioja Crianza ; Ribera del Duero"},
+    {id:"carignan", nom:"Carignan", couleur:"rouge", niveau:1, famille:"moyens", synonymes:["Cariñena","Mazuelo"],
+     ou:"Corbières, Minervois, Faugères, Roussillon ; Priorat (Cariñena)", st:{acidite:4, tanins:4, corps:3, alcool:4, intensite:3},
+     indices:{oeil:"robe sombre", nez:"mûre, cerise noire, réglisse, garrigue", bouche:"acidité haute pour un vin du Sud, tanins rugueux"},
+     marqueurs:["mûre","réglisse","garrigue"],
+     piege:"vieilles vignes = concentré et fin ; rendement élevé = dur et maigre ; souvent assoupli par macération carbonique",
+     confusions:[{avec:"grenache", critere:"moins acide, plus chaud, robe plus claire"}],
+     accord:"cassoulet (acidité et tanins coupent le gras du confit)", gouter:"Corbières ; un Carignan vieilles vignes en IGP"},
+    {id:"zinfandel", nom:"Zinfandel", couleur:"rouge", niveau:1, famille:"moyens", synonymes:["Primitivo"],
+     ou:"Californie (Lodi, Sonoma) ; Pouilles (Primitivo di Manduria)", st:{acidite:3, tanins:3, corps:4, alcool:5, intensite:4},
+     indices:{nez:"mûre et framboise confites, raisin sec, poivre, épices douces", bouche:"bouche chaude, impression de sucre, souvent 15 % et plus"},
+     marqueurs:["fruits confits","raisin sec","poivre"],
+     piege:"baies fraîches et baies flétries mûrissent dans la même grappe, d'où le raisin sec ; le White Zinfandel est un rosé sucré",
+     confusions:[{avec:"syrah", label:"Shiraz", critere:"plus tannique, poivre noir, moins de raisin sec"}],
+     accord:"travers de porc au barbecue (le fruit confit répond au sucré-fumé)", gouter:"Primitivo di Manduria"},
+    {id:"malbec", nom:"Malbec", couleur:"rouge", niveau:1, famille:"puissants", synonymes:["Côt"],
+     ou:"Cahors ; Mendoza (Argentine) ; Touraine (Côt)", st:{acidite:3, tanins:4, corps:4, alcool:4, intensite:3},
+     indices:{oeil:"robe presque noire à reflets violets", nez:"mûre, prune, violette, cacao", bouche:"tanins denses"},
+     marqueurs:["violette","mûre","cacao"],
+     piege:"Mendoza = fruit mûr, tanins veloutés ; Cahors = plus austère et plus frais",
+     confusions:[{avec:"merlot", critere:"robe moins noire, pas de violette"},{avec:"syrah", critere:"poivre, olive"}],
+     accord:"entrecôte grillée ; confit de canard (tanins contre protéines et gras)", gouter:"Cahors ; Malbec de Mendoza"},
+    {id:"syrah", nom:"Syrah", couleur:"rouge", niveau:1, famille:"puissants", synonymes:["Shiraz"],
+     ou:"Rhône nord (Côte-Rôtie, Hermitage, Crozes-Hermitage, Saint-Joseph, Cornas) ; assemblages du Sud ; Australie (Shiraz)", st:{acidite:3, tanins:4, corps:4, alcool:4, intensite:4},
+     indices:{oeil:"robe noire violacée", nez:"poivre noir, violette, mûre, olive noire, lard fumé", bouche:"tanins fermes et fins"},
+     marqueurs:["poivre noir","violette","olive noire"],
+     piege:"climat chaud (Shiraz de Barossa) = confiture de mûre, chocolat, eucalyptus, peu de poivre",
+     confusions:[{avec:"malbec", critere:"pas de poivre"},{avec:"mourvedre", critere:"cuir, gibier, tanins plus rustiques"}],
+     accord:"gigot d'agneau ; pavé au poivre (le poivre répond au poivre)", gouter:"Crozes-Hermitage ; Saint-Joseph ; Barossa Shiraz"},
+    {id:"mourvedre", nom:"Mourvèdre", couleur:"rouge", niveau:1, famille:"puissants", synonymes:["Monastrell"],
+     ou:"Bandol ; assemblages du Rhône sud et du Languedoc ; Espagne (Monastrell, Jumilla)", st:{acidite:3, tanins:5, corps:4, alcool:4, intensite:3},
+     indices:{oeil:"robe sombre", nez:"mûre, prune, cuir, gibier, garrigue", bouche:"tanins serrés, rustiques dans la jeunesse"},
+     marqueurs:["cuir","gibier","garrigue"],
+     piege:"fermé jeune, il s'ouvre après 8 à 10 ans ; les notes animales peuvent venir d'une levure d'altération (brettanomyces) plutôt que du cépage",
+     confusions:[{avec:"syrah", critere:"poivre, violette, tanins plus fins"}],
+     accord:"daube de sanglier (tanins et notes animales face au gibier)", gouter:"Bandol rouge ; Jumilla"},
+    {id:"cabernet-sauvignon", nom:"Cabernet sauvignon", couleur:"rouge", niveau:1, famille:"puissants",
+     ou:"Médoc (Pauillac, Margaux, Saint-Julien), Pessac-Léognan ; Napa ; Coonawarra ; Chili", st:{acidite:4, tanins:5, corps:4, alcool:4, intensite:4},
+     indices:{oeil:"robe sombre", nez:"cassis, mûre, cèdre (boîte à cigares), menthe, poivron vert", bouche:"tanins fermes, acidité nette, longue finale"},
+     marqueurs:["cassis","cèdre","menthe"],
+     piege:"à Bordeaux, presque toujours assemblé ; barrique neuve = vanille, toast ; climat chaud = cassis confit, eucalyptus",
+     confusions:[{avec:"merlot", critere:"plus rond, prune"},{avec:"cabernet-franc", critere:"plus léger, framboise, violette"}],
+     accord:"côte de bœuf ; carré d'agneau (tanins contre protéines et gras)", gouter:"Haut-Médoc ou Pauillac ; Cabernet sauvignon du Chili"},
+    {id:"nebbiolo", nom:"Nebbiolo", couleur:"rouge", niveau:1, famille:"puissants",
+     ou:"Piémont (Barolo, Barbaresco, Langhe Nebbiolo, Gattinara) ; Valteline", st:{acidite:5, tanins:5, corps:4, alcool:4, intensite:4},
+     indices:{oeil:"robe pâle qui tuile vite", nez:"rose, cerise, goudron, réglisse, truffe avec l'âge", bouche:"tanins très puissants et acidité haute"},
+     marqueurs:["rose","goudron","réglisse"],
+     piege:"la robe claire fait penser au Pinot noir, les tanins démentent aussitôt",
+     confusions:[{avec:"pinot-noir", critere:"tanins fins"},{avec:"sangiovese", critere:"tomate, herbes, tanins moins massifs"}],
+     accord:"risotto à la truffe blanche ; bœuf braisé au Barolo (tanins et acidité contre plat riche)", gouter:"Langhe Nebbiolo ; Barolo ou Barbaresco"},
+
+    /* ---------- Rouges, niveau 2 ---------- */
+    {id:"meunier", nom:"Meunier", couleur:"rouge", niveau:2, ou:"Champagne (vallée de la Marne)", signature:"Fruit rouge, pomme ; souple, évolue vite", st:{acidite:4, tanins:1, corps:2}},
+    {id:"petit-verdot", nom:"Petit Verdot", couleur:"rouge", niveau:2, ou:"Bordeaux (appoint)", signature:"Violette, mûre, encre ; robe noire, tanins fermes", st:{acidite:4, tanins:5, corps:4}},
+    {id:"tannat", nom:"Tannat", couleur:"rouge", niveau:2, ou:"Madiran, Irouléguy ; Uruguay", signature:"Mûre, réglisse ; tanins très massifs", st:{acidite:4, tanins:5, corps:4}},
+    {id:"carmenere", nom:"Carménère", couleur:"rouge", niveau:2, ou:"Chili", signature:"Mûre, poivron rouge grillé, poivre ; tanins souples", st:{acidite:3, tanins:3, corps:4}},
+    {id:"pinotage", nom:"Pinotage", couleur:"rouge", niveau:2, ou:"Afrique du Sud", signature:"Prune, fumé, parfois banane ou acétone", st:{acidite:3, tanins:3, corps:4}},
+    {id:"poulsard", nom:"Poulsard", couleur:"rouge", niveau:2, ou:"Jura (Arbois)", signature:"Robe presque rosée ; groseille, épices ; très léger", st:{acidite:4, tanins:1, corps:1}},
+    {id:"trousseau", nom:"Trousseau", couleur:"rouge", niveau:2, ou:"Jura (Arbois)", signature:"Cerise, poivre, sous-bois ; plus coloré que le Poulsard", st:{acidite:4, tanins:2, corps:2}},
+    {id:"mondeuse", nom:"Mondeuse", couleur:"rouge", niveau:2, ou:"Savoie (Arbin)", signature:"Poivre, violette, cerise noire ; vive", st:{acidite:4, tanins:3, corps:3}},
+    {id:"negrette", nom:"Négrette", couleur:"rouge", niveau:2, ou:"Fronton", signature:"Violette, réglisse, cerise ; souple", st:{acidite:3, tanins:2, corps:3}},
+    {id:"fer-servadou", nom:"Fer Servadou", couleur:"rouge", niveau:2, ou:"Marcillac, Gaillac", signature:"Cassis, poivron, poivre ; vif, rustique", st:{acidite:4, tanins:3, corps:2}},
+    {id:"pineau-d-aunis", nom:"Pineau d'Aunis", couleur:"rouge", niveau:2, ou:"Coteaux du Vendômois, Coteaux du Loir", signature:"Poivre blanc très marqué, fraise ; très léger", st:{acidite:4, tanins:2, corps:2}},
+    {id:"nielluccio", nom:"Nielluccio", couleur:"rouge", niveau:2, ou:"Patrimonio (Corse)", signature:"Cerise, réglisse, maquis ; parent très proche du Sangiovese", st:{acidite:4, tanins:4, corps:3}},
+    {id:"sciaccarellu", nom:"Sciaccarellu", couleur:"rouge", niveau:2, ou:"Ajaccio, Sartène (Corse)", signature:"Fraise, poivre, maquis ; robe claire, léger", st:{acidite:3, tanins:2, corps:2}},
+    {id:"barbera", nom:"Barbera", couleur:"rouge", niveau:2, ou:"Piémont (Asti, Alba)", signature:"Cerise acide ; très acide, peu tannique", st:{acidite:5, tanins:2, corps:3}},
+    {id:"corvina", nom:"Corvina", couleur:"rouge", niveau:2, ou:"Valpolicella, Amarone", signature:"Cerise amère ; en Amarone (passerillé) : figue, cacao, 15 % et plus", st:{acidite:4, tanins:2, corps:2}, stNotes:{corps:"Amarone 5/5"}},
+    {id:"aglianico", nom:"Aglianico", couleur:"rouge", niveau:2, ou:"Taurasi (Campanie)", signature:"Cerise noire, fumé, cendre ; tanins et acidité élevés", st:{acidite:5, tanins:5, corps:4}},
+    {id:"nero-d-avola", nom:"Nero d'Avola", couleur:"rouge", niveau:2, ou:"Sicile", signature:"Prune, cerise noire, chocolat ; souple, chaud", st:{acidite:3, tanins:3, corps:4}},
+    {id:"touriga-nacional", nom:"Touriga Nacional", couleur:"rouge", niveau:2, ou:"Douro (Porto), Dão", signature:"Violette, bergamote, mûre ; dense", st:{acidite:4, tanins:4, corps:4}},
+    {id:"blaufrankisch", nom:"Blaufränkisch", couleur:"rouge", niveau:2, ou:"Burgenland (Autriche)", signature:"Cerise noire, poivre ; acidité vive", st:{acidite:4, tanins:3, corps:3}},
+    {id:"grolleau", nom:"Grolleau", couleur:"rouge", niveau:2, ajout:"Rosé d'Anjou", ou:"Rosé d'Anjou", signature:"Fraise, bonbon ; léger, souvent demi-sec en rosé", st:{acidite:4, tanins:1, corps:1}},
+    {id:"montepulciano", nom:"Montepulciano", couleur:"rouge", niveau:2, ajout:"rouge italien de restaurant", ou:"Montepulciano d'Abruzzo", signature:"Prune, cerise noire, réglisse ; souple et coloré", st:{acidite:3, tanins:3, corps:3}}
+  ],
+
+  /* Expressions qui contiennent un nom de cépage sans le désigner */
+  nolink: ["Vino Nobile di Montepulciano", "Clairette de Die"],
+
+  methode: {
+    lead: "Conclure sur la bouche (acidité, tanins, alcool), confirmer au nez : la cave modifie surtout les arômes.",
+    notes: "Notes de 1/5 (très faible) à 5/5 (très élevé). Alcool : 3/5 = 12 à 13,5 % ; 5/5 = plus de 14,5 %.",
+    grille: [
+      {temps:"Œil", regarder:"Intensité et teinte de la robe, bord du disque", dit:"Rouge opaque : peau épaisse (Syrah, Malbec, Cabernet). Rouge translucide : peau fine (Pinot noir, Gamay, Nebbiolo, Grenache). Blanc doré jeune : peau colorée, bois ou sucre. Bord tuilé : âge."},
+      {temps:"Nez", regarder:"Intensité, état du fruit", dit:"Nez explosif : cépage aromatique. Fruit frais et acidulé : climat frais. Fruit confit : climat chaud."},
+      {temps:"Bouche", regarder:"Acidité (fait saliver), tanins (assèchent les gencives), alcool (chaleur), corps (poids)", dit:"Acidité et tanins désignent le cépage ; l'alcool désigne le climat."}
+    ],
+    caveIntro: "Arômes qui ne viennent pas du raisin, à retirer avant de conclure :",
+    cave: [
+      {origine:"Bois neuf", marqueurs:"Vanille, toast, coco, clou de girofle"},
+      {origine:"Malolactique (acidité adoucie par des bactéries)", marqueurs:"Beurre, crème"},
+      {origine:"Élevage sur lies", marqueurs:"Mie de pain, noisette, perlant"},
+      {origine:"Macération carbonique (grappes entières sous gaz carbonique)", marqueurs:"Banane, bonbon anglais"},
+      {origine:"Pourriture noble", marqueurs:"Safran, miel, écorce d'orange confite"},
+      {origine:"Élevage oxydatif ou sous voile", marqueurs:"Noix, curry, pomme blette"},
+      {origine:"Réduction (manque d'oxygène en cave)", marqueurs:"Pierre à fusil, allumette craquée"},
+      {origine:"Vieillissement en bouteille", marqueurs:"Sous-bois, champignon, cuir, miel, hydrocarbure"}
+    ]
+  },
+
+  glossaire: [
+    {terme:"À l'aveugle", formes:["à l'aveugle"], def:"bouteilles masquées."},
+    {terme:"Acidité", formes:["acidité"], def:"sensation qui fait saliver."},
+    {terme:"Alcool", formes:["alcool"], def:"se perçoit comme une chaleur en bouche."},
+    {terme:"Blanc de blancs", formes:["blanc de blancs"], def:"Champagne de Chardonnay."},
+    {terme:"Blanc de noirs", formes:["blanc de noirs"], def:"Champagne de Pinot noir et de Meunier."},
+    {terme:"Brettanomyces", formes:["brettanomyces"], def:"levure d'altération, source possible de notes animales."},
+    {terme:"Corps", formes:["corps"], def:"poids du vin en bouche."},
+    {terme:"Crianza, Reserva, Gran Reserva", formes:["Gran Reserva","Crianza","Reserva"], def:"mentions d'élevage de plus en plus long."},
+    {terme:"Cuve close", formes:["cuve close"], def:"seconde fermentation en cuve : bulle plus grosse, fruit frais, aucune brioche."},
+    {terme:"Extra dry", formes:["extra dry"], def:"mention de sucre : un « extra dry » est plus sucré qu'un « brut »."},
+    {terme:"Hydrocarbure", formes:["hydrocarbure"], def:"arôme de vieillissement du Riesling, pas un défaut."},
+    {terme:"Macération carbonique", formes:["macération carbonique"], def:"grappes entières sous gaz carbonique ; donne banane, bonbon anglais."},
+    {terme:"Malolactique", formes:["malolactique"], def:"acidité adoucie par des bactéries ; donne beurre, crème."},
+    {terme:"Mentions de sucre", formes:[], def:"du plus sec au plus sucré : brut nature, extra brut, brut, extra dry, sec, demi-sec, doux."},
+    {terme:"Méthode ancestrale", formes:["méthode ancestrale","ancestrale"], def:"une seule fermentation, terminée en bouteille : souvent trouble, fruit, sucre, peu d'alcool."},
+    {terme:"Méthode traditionnelle", formes:["méthode traditionnelle","traditionnelle"], def:"seconde fermentation en bouteille, puis vieillissement sur lies : bulle fine, brioche, mie de pain."},
+    {terme:"Ouillé", formes:["ouillé","ouillée"], def:"version sans oxydation (Savagnin)."},
+    {terme:"Pressurage direct", formes:["pressurage direct"], def:"donne un rosé très pâle."},
+    {terme:"Réduction", formes:["réduction"], def:"manque d'oxygène en cave ; donne pierre à fusil, allumette craquée."},
+    {terme:"Smaragd", formes:["Smaragd"], def:"version très mûre du Grüner Veltliner : fruits jaunes, 14 %, poivre atténué."},
+    {terme:"Sous voile", formes:["sous voile"], def:"élevage où les arômes viennent des levures du voile : noix, curry, pomme blette."},
+    {terme:"Tanins", formes:["tanins"], def:"ce qui assèche les gencives."},
+    {terme:"Vin doux naturel", formes:["vin doux naturel"], def:"vin muté à l'alcool."},
+    {terme:"Vins de réserve", formes:["vins de réserve"], def:"vins issus d'années antérieures, qui assurent la constance des cuvées non millésimées."}
+  ],
+
+  /* Carnet d'indices : puces tirées des indices-signature des fiches */
+  puces: [
+    {id:"o-tres-pale", g:"oeil", label:"Robe très pâle", ceps:["riesling","melon-de-bourgogne"]},
+    {id:"o-verts", g:"oeil", label:"Reflets verts", ceps:["sauvignon-blanc"]},
+    {id:"o-doree", g:"oeil", label:"Robe dorée ou or", ceps:["gewurztraminer","pinot-gris","savagnin","semillon"]},
+    {id:"o-bulles", g:"oeil", label:"Fines bulles collées au verre", ceps:["melon-de-bourgogne"]},
+    {id:"o-claire", g:"oeil", label:"Robe claire, translucide", ceps:["pinot-noir","cinsault","grenache","nebbiolo"]},
+    {id:"o-violacee", g:"oeil", label:"Robe violacée ou reflets violets", ceps:["gamay","syrah","malbec"]},
+    {id:"o-sombre", g:"oeil", label:"Robe sombre ou presque noire", ceps:["carignan","malbec","syrah","mourvedre","cabernet-sauvignon"]},
+    {id:"o-tuile", g:"oeil", label:"Bord qui tuile vite", ceps:["sangiovese","grenache","nebbiolo"]},
+    {id:"n-raisin", g:"nez", label:"Raisin frais", ceps:["muscat"]},
+    {id:"n-oranger", g:"nez", label:"Fleur d'oranger", ceps:["muscat"]},
+    {id:"n-litchi", g:"nez", label:"Litchi", ceps:["gewurztraminer"]},
+    {id:"n-rose", g:"nez", label:"Rose", ceps:["gewurztraminer","nebbiolo"]},
+    {id:"n-abricot", g:"nez", label:"Abricot", ceps:["viognier","semillon"]},
+    {id:"n-peche", g:"nez", label:"Pêche", ceps:["viognier","albarino"]},
+    {id:"n-chevrefeuille", g:"nez", label:"Chèvrefeuille", ceps:["viognier"]},
+    {id:"n-pamplemousse", g:"nez", label:"Pamplemousse", ceps:["sauvignon-blanc"]},
+    {id:"n-bourgeon", g:"nez", label:"Bourgeon de cassis", ceps:["sauvignon-blanc"]},
+    {id:"n-buis", g:"nez", label:"Buis", ceps:["sauvignon-blanc"]},
+    {id:"n-citron-vert", g:"nez", label:"Citron vert", ceps:["riesling"]},
+    {id:"n-citron", g:"nez", label:"Citron", ceps:["melon-de-bourgogne","chardonnay","semillon"]},
+    {id:"n-agrumes", g:"nez", label:"Agrumes", ceps:["albarino"]},
+    {id:"n-fleurs-blanches", g:"nez", label:"Fleurs blanches", ceps:["riesling","albarino"]},
+    {id:"n-pierre", g:"nez", label:"Pierre mouillée", ceps:["riesling"]},
+    {id:"n-iode", g:"nez", label:"Iode", ceps:["melon-de-bourgogne"]},
+    {id:"n-discret", g:"nez", label:"Nez discret", ceps:["melon-de-bourgogne","marsanne"]},
+    {id:"n-poivre-blanc", g:"nez", label:"Poivre blanc", ceps:["gruner-veltliner"]},
+    {id:"n-lentille", g:"nez", label:"Lentille, céleri", ceps:["gruner-veltliner"]},
+    {id:"n-noix", g:"nez", label:"Noix, curry", origine:"sous voile", ceps:["savagnin"]},
+    {id:"n-pomme", g:"nez", label:"Pomme", ceps:["chardonnay","chenin-blanc"]},
+    {id:"n-poire", g:"nez", label:"Poire", ceps:["chardonnay","pinot-gris","marsanne","roussanne"]},
+    {id:"n-beurre", g:"nez", label:"Beurre, vanille, toast", origine:"cave", ceps:["chardonnay"]},
+    {id:"n-miel", g:"nez", label:"Miel", ceps:["pinot-gris","chenin-blanc","semillon"]},
+    {id:"n-fume", g:"nez", label:"Fumé", ceps:["pinot-gris"]},
+    {id:"n-amande", g:"nez", label:"Amande", ceps:["marsanne","cinsault"]},
+    {id:"n-cire", g:"nez", label:"Cire", ceps:["marsanne","chenin-blanc","semillon"]},
+    {id:"n-tisane", g:"nez", label:"Tisane (tilleul, verveine)", ceps:["roussanne"]},
+    {id:"n-coing", g:"nez", label:"Coing", ceps:["roussanne","chenin-blanc"]},
+    {id:"n-safran", g:"nez", label:"Safran", ceps:["semillon"]},
+    {id:"n-orange", g:"nez", label:"Écorce d'orange", ceps:["semillon"]},
+    {id:"n-hydrocarbure", g:"nez", label:"Hydrocarbure", origine:"vieillissement", ceps:["riesling"]},
+    {id:"n-fraise", g:"nez", label:"Fraise", ceps:["gamay","cinsault","tempranillo","grenache"]},
+    {id:"n-framboise", g:"nez", label:"Framboise", ceps:["gamay","pinot-noir","cinsault","cabernet-franc","zinfandel"]},
+    {id:"n-cerise", g:"nez", label:"Cerise", ceps:["gamay","pinot-noir","sangiovese","tempranillo","nebbiolo"]},
+    {id:"n-cerise-noire", g:"nez", label:"Cerise noire", ceps:["merlot","carignan"]},
+    {id:"n-pivoine", g:"nez", label:"Pivoine", ceps:["gamay","cinsault"]},
+    {id:"n-banane", g:"nez", label:"Banane, bonbon anglais", origine:"macération carbonique", ceps:["gamay"]},
+    {id:"n-sous-bois", g:"nez", label:"Sous-bois, champignon", ceps:["pinot-noir"]},
+    {id:"n-violette", g:"nez", label:"Violette", ceps:["cabernet-franc","malbec","syrah"]},
+    {id:"n-crayon", g:"nez", label:"Mine de crayon", ceps:["cabernet-franc"]},
+    {id:"n-poivron", g:"nez", label:"Poivron vert", ceps:["cabernet-franc","cabernet-sauvignon"]},
+    {id:"n-tomate", g:"nez", label:"Tomate séchée", ceps:["sangiovese"]},
+    {id:"n-origan", g:"nez", label:"Origan, thé noir", ceps:["sangiovese"]},
+    {id:"n-confit", g:"nez", label:"Fruit confit, kirsch", ceps:["grenache","zinfandel"]},
+    {id:"n-garrigue", g:"nez", label:"Garrigue", ceps:["grenache","carignan","mourvedre"]},
+    {id:"n-prune", g:"nez", label:"Prune", ceps:["merlot","tempranillo","malbec","mourvedre"]},
+    {id:"n-mure", g:"nez", label:"Mûre", ceps:["merlot","carignan","zinfandel","malbec","syrah","mourvedre","cabernet-sauvignon"]},
+    {id:"n-chocolat", g:"nez", label:"Chocolat, cacao", ceps:["merlot","malbec"]},
+    {id:"n-vanille-coco", g:"nez", label:"Vanille, coco", origine:"chêne américain", ceps:["tempranillo"]},
+    {id:"n-cuir", g:"nez", label:"Cuir", ceps:["tempranillo","mourvedre"]},
+    {id:"n-tabac", g:"nez", label:"Tabac", origine:"vieillissement", ceps:["tempranillo"]},
+    {id:"n-reglisse", g:"nez", label:"Réglisse", ceps:["carignan","nebbiolo"]},
+    {id:"n-raisin-sec", g:"nez", label:"Raisin sec", ceps:["zinfandel"]},
+    {id:"n-poivre-noir", g:"nez", label:"Poivre noir", ceps:["syrah"]},
+    {id:"n-poivre-epices", g:"nez", label:"Poivre, épices douces", ceps:["zinfandel"]},
+    {id:"n-olive", g:"nez", label:"Olive noire, lard fumé", ceps:["syrah"]},
+    {id:"n-gibier", g:"nez", label:"Gibier", ceps:["mourvedre"]},
+    {id:"n-cassis", g:"nez", label:"Cassis", ceps:["cabernet-sauvignon"]},
+    {id:"n-cedre", g:"nez", label:"Cèdre, menthe", ceps:["cabernet-sauvignon"]},
+    {id:"n-goudron", g:"nez", label:"Goudron", ceps:["nebbiolo"]},
+    {id:"n-truffe", g:"nez", label:"Truffe", origine:"vieillissement", ceps:["nebbiolo"]},
+    {id:"b-acid-tres", g:"bouche", label:"Acidité très haute", ceps:["riesling","chenin-blanc","savagnin"]},
+    {id:"b-acid-vive", g:"bouche", label:"Acidité vive, fait saliver", ceps:["sauvignon-blanc","melon-de-bourgogne","albarino","gamay","cabernet-franc","sangiovese","carignan","nebbiolo"]},
+    {id:"b-peu-acide", g:"bouche", label:"Peu acide", ceps:["viognier"]},
+    {id:"b-grasse", g:"bouche", label:"Bouche grasse ou huileuse", ceps:["gewurztraminer","viognier","pinot-gris","marsanne","roussanne","semillon"]},
+    {id:"b-cireuse", g:"bouche", label:"Texture cireuse", ceps:["chenin-blanc"]},
+    {id:"b-ronde", g:"bouche", label:"Bouche ronde", ceps:["chardonnay","grenache","merlot"]},
+    {id:"b-chaleur", g:"bouche", label:"Chaleur en finale", ceps:["gewurztraminer","viognier","grenache","zinfandel"]},
+    {id:"b-amere", g:"bouche", label:"Finale amère", ceps:["muscat","gewurztraminer","viognier","sauvignon-blanc","gruner-veltliner","albarino","marsanne"]},
+    {id:"b-saline", g:"bouche", label:"Sensation saline", ceps:["melon-de-bourgogne","albarino"]},
+    {id:"b-perlant", g:"bouche", label:"Léger picotement, perlant", ceps:["melon-de-bourgogne"]},
+    {id:"b-sucre", g:"bouche", label:"Sucre perceptible", ceps:["pinot-gris","zinfandel","semillon"]},
+    {id:"b-seche", g:"bouche", label:"Bouche plus sèche que le nez ne l'annonce", ceps:["muscat"]},
+    {id:"b-longue", g:"bouche", label:"Finale longue", ceps:["roussanne","pinot-noir","savagnin","cabernet-sauvignon"]},
+    {id:"b-courte", g:"bouche", label:"Finale courte", ceps:["gamay"]},
+    {id:"b-tanins-souples", g:"bouche", label:"Tanins légers ou souples", ceps:["gamay","cinsault","grenache","merlot"]},
+    {id:"b-tanins-fins", g:"bouche", label:"Tanins fins", ceps:["pinot-noir","cabernet-franc","syrah"]},
+    {id:"b-tanins-fermes", g:"bouche", label:"Tanins fermes, asséchants", ceps:["sangiovese","malbec","syrah","cabernet-sauvignon"]},
+    {id:"b-tanins-tres", g:"bouche", label:"Tanins très fermes, serrés", ceps:["mourvedre","nebbiolo"]},
+    {id:"b-tanins-rugueux", g:"bouche", label:"Tanins rugueux", ceps:["carignan"]},
+    {id:"b-sans-bois", g:"bouche", label:"Aucun bois", ceps:["riesling"]},
+    {id:"b-finale-seche", g:"bouche", label:"Finale sèche", ceps:["tempranillo"]}
+  ],
+
+  bulles: {
+    lead: "En rosé comme en bulles, la méthode pèse plus que le cépage : regarder d'abord la couleur, le sucre et la bulle.",
+    rosesIntro: "La couleur dépend du temps de contact avec les peaux : pressurage direct = très pâle ; macération courte = plus foncé. Elle ne dit rien de la qualité.",
+    roses: [
+      {style:"Provence", cepages:"Grenache, Cinsault, Syrah, Rolle", verre:"Robe pétale ; pêche blanche, agrumes, groseille ; sec, léger"},
+      {style:"Tavel", cepages:"Grenache, Cinsault, Mourvèdre", verre:"Robe soutenue ; fruits rouges mûrs, épices ; corps de vin de repas"},
+      {style:"Sancerre rosé, Marsannay rosé", cepages:"Pinot noir", verre:"Robe saumonée ; fraise, groseille ; acidité vive"},
+      {style:"Rosé d'Anjou", cepages:"Grolleau, Gamay, Cabernet franc", verre:"Fraise, bonbon ; demi-sec"},
+      {style:"Cabernet d'Anjou", cepages:"Cabernet franc, Cabernet sauvignon", verre:"Framboise, cassis ; demi-sec à moelleux"},
+      {style:"Bordeaux clairet", cepages:"Merlot, Cabernets", verre:"Presque rouge clair ; fruits rouges, léger tanin"}
+    ],
+    methodes: [
+      {methode:"Traditionnelle", principe:"Seconde fermentation en bouteille, puis vieillissement sur lies", verre:"Bulle fine ; brioche, mie de pain (élevage sur lies)", exemples:"Champagne, crémants, Cava"},
+      {methode:"Cuve close", principe:"Seconde fermentation en cuve", verre:"Bulle plus grosse ; fruit frais, aucune brioche", exemples:"Prosecco"},
+      {methode:"Ancestrale", principe:"Une seule fermentation, terminée en bouteille", verre:"Souvent trouble ; fruit, sucre, peu d'alcool", exemples:"Limoux méthode ancestrale, Clairette de Die, Bugey-Cerdon"}
+    ],
+    vins: [
+      {vin:"Champagne blanc de blancs", cepages:"Chardonnay", signature:"Citron, craie ; tendu, fin"},
+      {vin:"Champagne blanc de noirs", cepages:"Pinot noir, Meunier", signature:"Fruits rouges discrets ; plus de corps"},
+      {vin:"Crémant de Loire", cepages:"Chenin, Cabernet franc, Chardonnay", signature:"Coing, pomme ; acidité vive"},
+      {vin:"Crémant d'Alsace", cepages:"Pinot blanc, Auxerrois, Riesling", signature:"Pomme, poire, fleurs"},
+      {vin:"Crémant de Bourgogne", cepages:"Chardonnay, Pinot noir", signature:"Pomme, citron ; plus rond"},
+      {vin:"Cava", cepages:"Macabeu, Xarel·lo, Parellada", signature:"Pomme, amande, note terreuse"},
+      {vin:"Prosecco", cepages:"Glera", signature:"Poire, fleurs blanches ; souvent un peu sucré"},
+      {vin:"Moscato d'Asti, Clairette de Die", cepages:"Muscat", signature:"Raisin frais ; doux, peu d'alcool"}
+    ],
+    sucre: "Sucre, du plus sec au plus sucré : brut nature, extra brut, brut, extra dry, sec, demi-sec, doux. Piège : un « extra dry » est plus sucré qu'un « brut »."
+  },
+
+  assemblages: {
+    lead: "Dans un assemblage, identifier le cépage dominant par la structure, puis chercher les autres à une touche : couleur, épice, fraîcheur.",
+    liste: [
+      {id:"bordeaux-rouge", nom:"Bordeaux rouge", variantes:[
+        {nom:"Rive gauche (Médoc, Graves)", roles:[{c:"cabernet-sauvignon", label:"Cabernet sauvignon", role:"dominant (tanins, cassis, garde)"},{c:"merlot", label:"Merlot", role:"chair"},{c:"petit-verdot", label:"Petit Verdot", role:"couleur, épices"}], verre:"cassis, cèdre, mine de crayon ; tanins fermes"},
+        {nom:"Rive droite (Saint-Émilion, Pomerol)", roles:[{c:"merlot", label:"Merlot", role:"dominant (rondeur, prune)"},{c:"cabernet-franc", label:"Cabernet franc", role:"fraîcheur, framboise"}], verre:"prune, chocolat, truffe ; tanins plus souples"}
+      ]},
+      {id:"bordeaux-blanc-sec", nom:"Bordeaux blanc sec", roles:[{c:"sauvignon-blanc", label:"Sauvignon blanc", role:"arômes, acidité"},{c:"semillon", label:"Sémillon", role:"gras, garde"},{c:"muscadelle", label:"Muscadelle", role:"touche florale"}], verre:"agrumes et buis, bouche plus ample qu'un Sauvignon de Loire ; toast si barrique (Pessac-Léognan)"},
+      {id:"sauternes", nom:"Sauternes", roles:[{c:"semillon", label:"Sémillon", role:"dominant (onctuosité, pourriture noble)"},{c:"sauvignon-blanc", label:"Sauvignon", role:"acidité"},{c:"muscadelle", label:"Muscadelle", role:"parfum"}], verre:"abricot confit, safran, miel ; l'acidité évite la lourdeur"},
+      {id:"rhone-sud", nom:"Rhône sud", roles:[{c:"grenache", label:"Grenache", role:"dominant (alcool, rondeur, fruit confit)"},{c:"syrah", label:"Syrah", role:"couleur, poivre, tanins"},{c:"mourvedre", label:"Mourvèdre", role:"structure, notes animales"},{c:"cinsault", label:"Cinsault", role:"légèreté"}], verre:"fraise confite, garrigue, poivre ; chaleur, tanins souples"},
+      {id:"chateauneuf-du-pape", nom:"Châteauneuf-du-Pape", texte:"13 cépages autorisés, rouges et blancs ; le Grenache domine presque toujours, avec Syrah et Mourvèdre", verre:"un Rhône sud plus concentré : kirsch, garrigue, réglisse ; souvent plus de 14,5 %"},
+      {id:"champagne", nom:"Champagne", roles:[{c:"chardonnay", label:"Chardonnay", role:"finesse, acidité, agrumes"},{c:"pinot-noir", label:"Pinot noir", role:"corps, fruits rouges"},{c:"meunier", label:"Meunier", role:"fruit, souplesse"}], verre:"la méthode domine (brioche, pomme, agrumes) ; les vins de réserve, issus d'années antérieures, assurent la constance des cuvées non millésimées"},
+      {id:"provence-rose", nom:"Provence rosé", roles:[{c:"grenache", label:"Grenache", role:"rondeur, fruit"},{c:"cinsault", label:"Cinsault", role:"finesse, robe pâle"},{c:"syrah", label:"Syrah", role:"couleur, structure"},{c:"vermentino", label:"Rolle", role:"agrumes, fraîcheur"}], verre:"robe pétale ; pêche blanche, agrumes, groseille ; sec"},
+      {id:"rioja", nom:"Rioja", roles:[{c:"tempranillo", label:"Tempranillo", role:"dominant (fruit rouge, aptitude à l'élevage)"},{c:"grenache", label:"Garnacha", role:"alcool, rondeur"},{c:null, label:"Graciano", role:"acidité, couleur"},{c:"carignan", label:"Mazuelo, nom local du Carignan", role:"acidité, tanins"}], verre:"cerise ; vanille et coco du chêne américain ; cuir et tabac en Reserva et Gran Reserva"}
+    ]
+  },
+
+  comparatifs: {
+    lead: "Partir de la structure, finir par les arômes. Les tableaux sont triés par le critère le plus discriminant.",
+    blanc: [
+      {id:"riesling", a:5, c:2, sig:"Citron vert ; hydrocarbure avec l'âge"},
+      {id:"chenin-blanc", a:5, c:3, sig:"Coing, cire"},
+      {id:"savagnin", a:5, c:3, sig:"Noix, curry (sous voile)"},
+      {id:"sauvignon-blanc", a:4, c:2, sig:"Buis, bourgeon de cassis"},
+      {id:"melon-de-bourgogne", a:4, c:2, sig:"Citron, iode, perlant"},
+      {id:"gruner-veltliner", a:4, c:3, sig:"Poivre blanc, lentille"},
+      {id:"albarino", a:4, c:3, sig:"Pêche blanche, finale amère"},
+      {id:"muscat", a:3, c:2, sig:"Raisin frais"},
+      {id:"chardonnay", a:3, c:3, sig:"Fruit neutre ; beurre, vanille (cave)"},
+      {id:"pinot-gris", a:3, c:4, sig:"Poire, fumé, miel"},
+      {id:"roussanne", a:3, c:4, sig:"Tisane"},
+      {id:"semillon", a:3, c:5, cNote:"Sauternes", sig:"Safran, abricot confit"},
+      {id:"gewurztraminer", a:2, c:4, sig:"Litchi, rose"},
+      {id:"viognier", a:2, c:4, sig:"Abricot, texture huileuse"},
+      {id:"marsanne", a:2, c:4, sig:"Amande, cire"}
+    ],
+    rouge: [
+      {id:"nebbiolo", t:5, a:5, sig:"Robe pâle, rose, goudron"},
+      {id:"cabernet-sauvignon", t:5, a:4, sig:"Cassis, cèdre"},
+      {id:"mourvedre", t:5, a:3, sig:"Cuir, gibier"},
+      {id:"sangiovese", t:4, a:5, sig:"Cerise acide, tomate séchée"},
+      {id:"carignan", t:4, a:4, sig:"Mûre, tanins rugueux"},
+      {id:"syrah", t:4, a:3, sig:"Poivre noir, violette, olive"},
+      {id:"malbec", t:4, a:3, sig:"Robe noire, violette"},
+      {id:"cabernet-franc", t:3, a:4, sig:"Framboise, mine de crayon, poivron"},
+      {id:"merlot", t:3, a:3, sig:"Prune, tanins veloutés"},
+      {id:"tempranillo", t:3, a:3, sig:"Cerise ; vanille et coco (chêne américain)"},
+      {id:"zinfandel", t:3, a:3, sig:"Fruits confits, raisin sec, 15 %"},
+      {id:"pinot-noir", t:2, a:4, sig:"Cerise, sous-bois, soyeux"},
+      {id:"gamay", t:2, a:4, sig:"Fruit rouge acidulé, robe violacée"},
+      {id:"cinsault", t:2, a:3, sig:"Fraise, souplesse"},
+      {id:"grenache", t:2, a:2, sig:"Fraise confite, chaleur, robe claire"}
+    ]
+  },
+
+  arbres: {
+    blanc: {questions: [
+      {q:"Nez explosif dès l'approche du verre ?", options:[
+        {label:"Raisin frais", cepages:["muscat"]},
+        {label:"Litchi, rose, robe dorée", cepages:["gewurztraminer"]},
+        {label:"Abricot, bouche huileuse", cepages:["viognier"]},
+        {label:"Buis, cassis, pamplemousse, acidité haute", cepages:["sauvignon-blanc"]}]},
+      {q:"Sinon, acidité très haute ?", options:[
+        {label:"Citron vert, floral, léger, souvent un peu sucré", cepages:["riesling"]},
+        {label:"Coing, cire, texture", cepages:["chenin-blanc"]},
+        {label:"Noix, curry", cepages:["savagnin"], precision:"Vin jaune"}]},
+      {q:"Acidité haute et corps léger ?", options:[
+        {label:"Nez discret, iode, perlant", cepages:["melon-de-bourgogne"]},
+        {label:"Poivre blanc, lentille", cepages:["gruner-veltliner"]},
+        {label:"Pêche, sensation saline, finale amère", cepages:["albarino"]}]},
+      {q:"Corps plein, acidité moyenne ou basse ?", options:[
+        {label:"Fruit neutre avec beurre, vanille ou toast", cepages:["chardonnay"]},
+        {label:"Poire, fumé, miel, un peu de sucre", cepages:["pinot-gris"]},
+        {label:"Tisane et fil d'acidité", cepages:["roussanne"]},
+        {label:"Amande, cire, lourdeur", cepages:["marsanne"]}]},
+      {q:"Sucré et onctueux ?", options:[
+        {label:"Safran, abricot confit, acidité moyenne", cepages:["semillon"], precision:"Sauternes"},
+        {label:"Coing, acidité tranchante", cepages:["chenin-blanc"], precision:"Coteaux du Layon"},
+        {label:"Ananas, mangue, très vif", cepages:["petit-manseng"], precision:"Jurançon"}]}
+    ]},
+    rouge: {note:"Si l'alcool est très élevé et le fruit confit, penser climat chaud avant de changer de cépage.", questions: [
+      {q:"Robe claire et translucide ?", options:[
+        {label:"Tanins fins, acidité haute, alcool modéré", cepages:["pinot-noir","gamay"], departage:{"gamay":"fruit acidulé, parfois banane, finale courte", "pinot-noir":"sous-bois, soyeux, plus long"}},
+        {label:"Tanins très fermes, acidité très haute", cepages:["nebbiolo"]},
+        {label:"Alcool élevé, fruit confit, peu d'acidité", cepages:["grenache"]}]},
+      {q:"Robe moyenne et acidité haute ?", options:[
+        {label:"Cerise acide, tomate séchée, tanins asséchants", cepages:["sangiovese"]},
+        {label:"Framboise, mine de crayon, poivron", cepages:["cabernet-franc"]},
+        {label:"Mûre, réglisse, tanins rugueux, vin du Sud", cepages:["carignan"]}]},
+      {q:"Robe moyenne et bouche ronde ?", options:[
+        {label:"Prune, chocolat, tanins veloutés", cepages:["merlot"]},
+        {label:"Cerise, vanille et coco", cepages:["tempranillo"]},
+        {label:"Fruits confits, raisin sec, 15 % et plus", cepages:["zinfandel"]}]},
+      {q:"Robe sombre et tanins fermes ?", options:[
+        {label:"Poivre noir, violette, olive", cepages:["syrah"]},
+        {label:"Cassis, cèdre, menthe", cepages:["cabernet-sauvignon"]},
+        {label:"Robe noire, violette, sans poivre", cepages:["malbec"]},
+        {label:"Cuir, gibier, tanins serrés", cepages:["mourvedre"]}]}
+    ]}
+  },
+
+  paires: [
+    {a:"pinot-noir", b:"gamay", titre:"Pinot noir ou Gamay", critere:"Gamay : fruit acidulé, robe violacée, finale courte. Pinot : sous-bois, soyeux, longueur"},
+    {a:"pinot-noir", b:"nebbiolo", titre:"Pinot noir ou Nebbiolo", critere:"Même robe pâle ; le Nebbiolo a des tanins très fermes, rose et goudron"},
+    {a:"cabernet-sauvignon", b:"merlot", titre:"Cabernet sauvignon ou Merlot", critere:"Cabernet : cassis, tanins fermes, acidité nette. Merlot : prune, rondeur"},
+    {a:"cabernet-sauvignon", b:"cabernet-franc", titre:"Cabernet sauvignon ou Cabernet franc", critere:"Franc : plus léger, framboise, mine de crayon. Sauvignon : cassis, plus de corps"},
+    {a:"syrah", b:"malbec", titre:"Syrah ou Malbec", critere:"Poivre noir et olive chez la Syrah, absents chez le Malbec"},
+    {a:"sangiovese", b:"tempranillo", titre:"Sangiovese ou Tempranillo", critere:"Sangiovese : plus acide, tomate séchée. Tempranillo : vanille et coco du chêne"},
+    {a:"sauvignon-blanc", b:"gruner-veltliner", titre:"Sauvignon blanc ou Grüner Veltliner", critere:"Grüner : poivre blanc, texture plus ronde. Sauvignon : buis, cassis"},
+    {a:"muscat", b:"gewurztraminer", titre:"Muscat ou Gewurztraminer", critere:"Muscat : raisin frais, léger. Gewurztraminer : litchi, rose, gras, robe dorée"},
+    {a:"chardonnay", b:"chenin-blanc", titre:"Chardonnay ou Chenin blanc", critere:"Chenin : plus acide, coing, cire. Chardonnay : beurre, noisette"},
+    {a:"riesling", b:"albarino", titre:"Riesling ou Albariño", critere:"Riesling : plus acide, citron vert, sans amertume. Albariño : pêche, finale amère"}
+  ],
+
+  accords: {
+    lead: "Accorder d'abord la structure du vin à celle du plat, ensuite les arômes.",
+    principes: [
+      {titre:"Acidité et gras", texte:"un vin acide coupe le gras et la crème (Riesling et choucroute)."},
+      {titre:"Acidité contre acidité", texte:"un plat acide (tomate, vinaigrette, agrumes) exige un vin au moins aussi acide, sinon le vin paraît plat."},
+      {titre:"Tanins et protéines", texte:"la viande rouge adoucit les tanins ; sans protéines, ils deviennent râpeux."},
+      {titre:"Tanins et poisson", texte:"un rouge tannique avec un poisson donne souvent un goût métallique ; choisir un blanc ou un rouge léger."},
+      {titre:"Sel", texte:"il adoucit l'amertume et les tanins, et s'accorde avec le sucre (roquefort et Sauternes)."},
+      {titre:"Sucre et épices", texte:"le piment brûle avec l'alcool et les tanins ; un peu de sucre et peu d'alcool le calment. En dessert, le vin doit être au moins aussi sucré que le plat."},
+      {titre:"Puissance", texte:"plat léger, vin léger ; plat riche, vin de corps."},
+      {titre:"Accord régional", texte:"un vin et un plat du même terroir vont souvent ensemble (crottin de Chavignol et Sancerre)."}
+    ],
+    matrice: [
+      {cat:"Mer", plat:"Huîtres, crustacés", cepages:"Melon de Bourgogne, Picpoul, Chardonnay de Chablis", pourquoi:"Acidité et sel sans couvrir l'iode"},
+      {cat:"Mer", plat:"Poisson grillé", cepages:"Sauvignon blanc, Albariño, Vermentino", pourquoi:"Acidité, agrumes, herbes"},
+      {cat:"Mer", plat:"Poisson en sauce crème", cepages:"Chardonnay boisé, Chenin sec, Roussanne", pourquoi:"Gras contre gras, assez d'acidité pour nettoyer"},
+      {cat:"Viandes et charcuterie", plat:"Volaille rôtie", cepages:"Pinot noir, Chardonnay, Cabernet franc", pourquoi:"Tanins fins pour une chair délicate"},
+      {cat:"Viandes et charcuterie", plat:"Porc", cepages:"Riesling, Pinot gris, Gamay", pourquoi:"Acidité et fruit contre le gras"},
+      {cat:"Viandes et charcuterie", plat:"Viande rouge grillée", cepages:"Cabernet sauvignon, Syrah, Malbec", pourquoi:"Tanins contre protéines"},
+      {cat:"Viandes et charcuterie", plat:"Viande en sauce longue", cepages:"Grenache, Mourvèdre, Merlot", pourquoi:"Corps et rondeur face à une sauce concentrée"},
+      {cat:"Viandes et charcuterie", plat:"Gibier", cepages:"Mourvèdre, Syrah, Nebbiolo âgé", pourquoi:"Notes animales et sous-bois en écho"},
+      {cat:"Cuisines épicées", plat:"Cuisine asiatique épicée", cepages:"Riesling demi-sec, Gewurztraminer, Gamay", pourquoi:"Sucre léger, peu d'alcool, peu de tanins"},
+      {cat:"Cuisines épicées", plat:"Cuisine indienne", cepages:"Viognier, Gewurztraminer ; rosé de Tavel pour le tandoori", pourquoi:"Gras et épices douces ; un rosé de corps tient les grillades épicées"},
+      {cat:"Viandes et charcuterie", plat:"Charcuterie", cepages:"Gamay, Pinot noir, Cinsault", pourquoi:"Fruit et acidité, tanins légers"},
+      {cat:"Fromages", plat:"Fromage de chèvre", cepages:"Sauvignon blanc, Chenin sec", pourquoi:"Acidité contre acidité"},
+      {cat:"Fromages", plat:"Pâte pressée (comté, beaufort)", cepages:"Savagnin, Chardonnay du Jura, Roussanne", pourquoi:"Noix et noisette en écho"},
+      {cat:"Fromages", plat:"Pâte persillée (roquefort, bleu)", cepages:"Sémillon liquoreux, Chenin moelleux", pourquoi:"Sucre contre sel"},
+      {cat:"Desserts", plat:"Dessert au chocolat", cepages:"Grenache muté (Banyuls, Maury)", pourquoi:"Sucre et notes de cacao"},
+      {cat:"Desserts", plat:"Dessert aux fruits", cepages:"Muscat doux, Chenin moelleux, Moscato d'Asti", pourquoi:"Fruit et sucre, acidité qui allège"}
+    ]
+  },
+
+  appellations: {
+    lead: "L'étiquette donne l'appellation, ce tableau donne les cépages. Régions par ordre alphabétique, cépage dominant en premier.",
+    rows: [
+      {region:"Alsace", apps:["Alsace + nom de cépage"], cepages:"Le cépage indiqué"},
+      {region:"Alsace", apps:["Crémant d'Alsace"], cepages:"Pinot blanc, Auxerrois, Riesling (blanc) ; Pinot noir (rosé)"},
+      {region:"Beaujolais", apps:["Beaujolais","Beaujolais-Villages","Morgon","Fleurie","Moulin-à-Vent","Brouilly"], cepages:"Gamay", note:"crus cités : Morgon, Fleurie, Moulin-à-Vent, Brouilly"},
+      {region:"Bordeaux", apps:["Médoc","Haut-Médoc","Pauillac","Margaux","Saint-Julien","Saint-Estèphe","Pessac-Léognan (rouge)"], cepages:"Cabernet sauvignon, Merlot"},
+      {region:"Bordeaux", apps:["Saint-Émilion","Pomerol","Lalande-de-Pomerol","Fronsac"], cepages:"Merlot, Cabernet franc"},
+      {region:"Bordeaux", apps:["Bordeaux","Bordeaux supérieur"], cepages:"Merlot, Cabernets"},
+      {region:"Bordeaux", apps:["Bordeaux blanc","Entre-deux-Mers","Graves (blanc)","Pessac-Léognan (blanc)"], cepages:"Sauvignon blanc, Sémillon"},
+      {region:"Bordeaux", apps:["Sauternes","Barsac","Loupiac"], cepages:"Sémillon, Sauvignon, Muscadelle"},
+      {region:"Bourgogne", apps:["Chablis","Petit Chablis","Mâcon","Pouilly-Fuissé","Saint-Véran","Meursault","Puligny-Montrachet"], cepages:"Chardonnay"},
+      {region:"Bourgogne", apps:["Gevrey-Chambertin","Nuits-Saint-Georges","Vosne-Romanée","Pommard","Volnay","Beaune (rouge)"], cepages:"Pinot noir"},
+      {region:"Bourgogne", apps:["Bourgogne aligoté","Bouzeron"], cepages:"Aligoté"},
+      {region:"Champagne", apps:["Champagne"], cepages:"Chardonnay, Pinot noir, Meunier"},
+      {region:"Corse", apps:["Patrimonio"], cepages:"Nielluccio (rouge), Vermentino (blanc)"},
+      {region:"Corse", apps:["Ajaccio"], cepages:"Sciaccarellu"},
+      {region:"Jura", apps:["Arbois (blanc)","Côtes du Jura (blanc)","L'Étoile (blanc)"], cepages:"Savagnin, Chardonnay"},
+      {region:"Jura", apps:["Vin jaune","Château-Chalon"], cepages:"Savagnin"},
+      {region:"Jura", apps:["Arbois (rouge)"], cepages:"Poulsard, Trousseau, Pinot noir"},
+      {region:"Languedoc-Roussillon", apps:["Languedoc","Corbières","Minervois","Faugères","Saint-Chinian","Pic Saint-Loup"], cepages:"Grenache, Syrah, Mourvèdre, Carignan, Cinsault"},
+      {region:"Languedoc-Roussillon", apps:["Picpoul de Pinet"], cepages:"Picpoul"},
+      {region:"Languedoc-Roussillon", apps:["Limoux","Blanquette de Limoux"], cepages:"Mauzac, Chardonnay, Chenin"},
+      {region:"Languedoc-Roussillon", apps:["Banyuls","Maury","Rivesaltes"], cepages:"Grenache", note:"vins doux"},
+      {region:"Languedoc-Roussillon", apps:["Muscat de Rivesaltes","Muscat de Frontignan"], cepages:"Muscat"},
+      {region:"Languedoc-Roussillon", apps:["Pays d'Oc (IGP)"], cepages:"Le cépage indiqué"},
+      {region:"Loire", apps:["Muscadet"], cepages:"Melon de Bourgogne"},
+      {region:"Loire", apps:["Anjou blanc","Savennières","Coteaux du Layon","Vouvray","Montlouis"], cepages:"Chenin blanc"},
+      {region:"Loire", apps:["Chinon","Bourgueil","Saumur-Champigny"], cepages:"Cabernet franc"},
+      {region:"Loire", apps:["Sancerre","Pouilly-Fumé","Menetou-Salon","Quincy","Touraine blanc"], cepages:"Sauvignon blanc"},
+      {region:"Loire", apps:["Sancerre (rouge)","Sancerre (rosé)"], cepages:"Pinot noir"},
+      {region:"Loire", apps:["Rosé d'Anjou"], cepages:"Grolleau"},
+      {region:"Loire", apps:["Cabernet d'Anjou"], cepages:"Cabernet franc, Cabernet sauvignon"},
+      {region:"Loire", apps:["Crémant de Loire"], cepages:"Chenin, Cabernet franc, Chardonnay"},
+      {region:"Provence", apps:["Côtes de Provence","Coteaux d'Aix"], cepages:"Grenache, Cinsault, Syrah, Rolle"},
+      {region:"Provence", apps:["Bandol"], cepages:"Mourvèdre"},
+      {region:"Provence", apps:["Cassis (blanc)"], cepages:"Marsanne, Clairette"},
+      {region:"Rhône nord", apps:["Côte-Rôtie"], cepages:"Syrah, avec un peu de Viognier possible"},
+      {region:"Rhône nord", apps:["Hermitage (rouge)","Crozes-Hermitage (rouge)","Saint-Joseph (rouge)","Cornas"], cepages:"Syrah"},
+      {region:"Rhône nord", apps:["Hermitage (blanc)","Crozes-Hermitage (blanc)","Saint-Joseph (blanc)","Saint-Péray"], cepages:"Marsanne, Roussanne"},
+      {region:"Rhône nord", apps:["Condrieu","Château-Grillet"], cepages:"Viognier"},
+      {region:"Rhône sud", apps:["Côtes-du-Rhône","Gigondas","Vacqueyras","Rasteau"], cepages:"Grenache, Syrah, Mourvèdre"},
+      {region:"Rhône sud", apps:["Châteauneuf-du-Pape"], cepages:"Grenache dominant, 13 cépages autorisés"},
+      {region:"Rhône sud", apps:["Tavel"], cepages:"Grenache, Cinsault (rosé)"},
+      {region:"Rhône sud", apps:["Muscat de Beaumes-de-Venise"], cepages:"Muscat"},
+      {region:"Savoie", apps:["Apremont","Abymes"], cepages:"Jacquère"},
+      {region:"Savoie", apps:["Chignin-Bergeron"], cepages:"Roussanne"},
+      {region:"Savoie", apps:["Roussette de Savoie"], cepages:"Altesse"},
+      {region:"Savoie", apps:["Savoie rouge (Arbin)"], cepages:"Mondeuse"},
+      {region:"Sud-Ouest", apps:["Cahors"], cepages:"Malbec"},
+      {region:"Sud-Ouest", apps:["Madiran","Irouléguy"], cepages:"Tannat"},
+      {region:"Sud-Ouest", apps:["Jurançon","Pacherenc du Vic-Bilh"], cepages:"Petit Manseng, Gros Manseng"},
+      {region:"Sud-Ouest", apps:["Fronton"], cepages:"Négrette"},
+      {region:"Sud-Ouest", apps:["Marcillac"], cepages:"Fer Servadou"},
+      {region:"Sud-Ouest", apps:["Gaillac"], cepages:"Mauzac (blanc) ; Fer Servadou, Syrah (rouge)"},
+      {region:"Sud-Ouest", apps:["Monbazillac"], cepages:"Sémillon"},
+      {region:"Sud-Ouest", apps:["Côtes de Gascogne (IGP)"], cepages:"Colombard, Ugni blanc, Gros Manseng"}
+    ]
+  },
+
+  entrainement: {
+    intro: "Huit séances comparatives. Servir à l'aveugle (bouteilles masquées), noter la structure avant de deviner, puis vérifier avec la fiche. Blancs vers 10 à 12 °C, rouges vers 16 à 18 °C.",
+    seances: [
+      {titre:"L'acidité", vins:["Muscadet Sèvre-et-Maine sur lie","Mâcon-Villages","Pays d'Oc Viognier"], observer:"la salivation et sa durée", lecon:"classer l'acidité sans voir l'étiquette"},
+      {titre:"Les aromatiques", vins:["Muscat d'Alsace","Alsace Gewurztraminer","Sancerre"], observer:"le premier nez, avant d'agiter le verre", lecon:"raisin, litchi, buis se reconnaissent en une seconde"},
+      {titre:"Un cépage, deux climats et deux caves", vins:["Chablis","Pays d'Oc Chardonnay boisé"], observer:"acidité, fruit (citron contre ananas), traces de bois", lecon:"séparer cépage, climat et cave"},
+      {titre:"Le sucre", vins:["Vouvray sec","Vouvray demi-sec","Coteaux du Layon"], observer:"l'attaque, et comment l'acidité masque le sucre", lecon:"un même Chenin, du sec au liquoreux"},
+      {titre:"Les tanins", vins:["Beaujolais-Villages","Chinon","Madiran"], observer:"l'assèchement des gencives et le grain", lecon:"classer les tanins de 2/5 à 5/5"},
+      {titre:"Robe claire, trois cépages", vins:["Bourgogne Pinot noir","Morgon","Langhe Nebbiolo"], observer:"une robe proche, une bouche opposée", lecon:"ne jamais conclure sur la couleur"},
+      {titre:"Rive gauche, rive droite", vins:["Haut-Médoc","Lalande-de-Pomerol"], observer:"cassis et tanins fermes contre prune et rondeur", lecon:"Cabernet sauvignon ou Merlot dominant"},
+      {titre:"Poivre et soleil", vins:["Crozes-Hermitage","Côtes-du-Rhône","Cahors"], observer:"le poivre, la chaleur, la couleur", lecon:"Syrah, Grenache, Malbec"}
+    ]
+  }
+};
+
+/* ================= OUTILS ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const norm = s => String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const rng = v => v == null ? null : (Array.isArray(v) ? v : [v, v]);
+const debounce = (fn, ms) => { let t; return function(){ const a = arguments; clearTimeout(t); t = setTimeout(() => fn.apply(null, a), ms); }; };
+const PRUDENCE = "Plusieurs indices orientent sans prouver ; la vinification peut masquer le cépage.";
+
+/* Stockage protégé : localStorage si possible, sinon mémoire de la visite */
+const store = (function(){
+  const mem = {}; let ok = false;
+  try { const k = "__cep_test"; window.localStorage.setItem(k, "1"); window.localStorage.removeItem(k); ok = true; } catch (e) { ok = false; }
+  return {
+    get(k, d){ if (Object.prototype.hasOwnProperty.call(mem, k)) return mem[k]; if (ok) { try { const v = window.localStorage.getItem("cepages:" + k); if (v !== null) return JSON.parse(v); } catch (e) {} } return d; },
+    set(k, v){ mem[k] = v; if (ok) { try { window.localStorage.setItem("cepages:" + k, JSON.stringify(v)); } catch (e) {} } }
+  };
+})();
+
+/* ================= INDEX ================= */
+const CEPS = DATA.cepages;
+const BYID = {}; CEPS.forEach(c => { BYID[c.id] = c; });
+const ORDER = CEPS.map(c => c.id);
+const COLOR_LABEL = {blanc:"Blanc", rouge:"Rouge"};
+const CRIT = [["acidite","Acidité"],["tanins","Tanins"],["corps","Corps"],["alcool","Alcool"],["intensite","Intensité"]];
+DATA.glossaire.forEach(g => { g.id = slug(g.terme); });
+const GLOSS = {}; DATA.glossaire.forEach(g => { GLOSS[g.id] = g; });
+
+/* Liens automatiques et termes du glossaire */
+const LMAP = new Map(); const LTERMS = [];
+function addL(text, ent){ const k = text.toLowerCase(); if (!LMAP.has(k)) { LMAP.set(k, ent); LTERMS.push(text); } }
+DATA.nolink.forEach(t => addL(t, {kind:"none"}));
+CEPS.forEach(c => {
+  addL(c.nom, {kind:"cep", id:c.id});
+  (c.synonymes || []).forEach(s => addL(s, {kind:"cep", id:c.id}));
+  (c.alias || []).forEach(s => addL(s, {kind:"cep", id:c.id}));
+});
+DATA.glossaire.forEach(g => (g.formes || []).forEach(f => addL(f, {kind:"term", id:g.id})));
+LTERMS.sort((a, b) => b.length - a.length);
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const RX = new RegExp("(^|[^\\p{L}\\p{N}])(" + LTERMS.map(reEsc).join("|") + ")(?=[^\\p{L}\\p{N}]|$)", "giu");
+
+function E(text, ctx){
+  ctx = ctx || {};
+  const used = ctx.used || new Set();
+  const t = String(text == null ? "" : text);
+  let out = "", last = 0, m;
+  RX.lastIndex = 0;
+  while ((m = RX.exec(t)) !== null) {
+    const word = m[2], start = m.index + m[1].length;
+    out += esc(t.slice(last, start));
+    const ent = LMAP.get(word.toLowerCase());
+    let html = esc(word);
+    if (ent && ent.kind === "cep") {
+      if (ent.id !== ctx.self && (!ctx.only || ctx.only.indexOf(ent.id) >= 0)) html = '<a class="cep-link" href="#cepage-' + ent.id + '">' + esc(word) + "</a>";
+    } else if (ent && ent.kind === "term" && !ctx.noTerms && !used.has(ent.id)) {
+      used.add(ent.id);
+      html = '<span class="term" tabindex="0" role="button" aria-describedby="tooltip" data-term="' + ent.id + '">' + esc(word) + "</span>";
+    }
+    out += html; last = start + word.length; RX.lastIndex = last;
+  }
+  /* espaces insécables de la typographie française */
+  return (out + esc(t.slice(last))).replace(/ ([;:?!»])/g, " $1").replace(/« /g, "« ");
+}
+function mentions(text){
+  const out = []; const t = String(text || ""); let m;
+  RX.lastIndex = 0;
+  while ((m = RX.exec(t)) !== null) {
+    const ent = LMAP.get(m[2].toLowerCase());
+    if (ent && ent.kind === "cep" && out.indexOf(ent.id) < 0) out.push(ent.id);
+    RX.lastIndex = m.index + m[1].length + m[2].length;
+  }
+  return out;
+}
+
+/* Appellations à plat */
+const APPS = [];
+DATA.appellations.rows.forEach((r, ri) => r.apps.forEach(n => {
+  let s = slug(n); if (APPS.some(a => a.slug === s)) s = s + "-" + slug(r.region);
+  APPS.push({nom:n, slug:s, region:r.region, cepages:r.cepages, note:r.note || "", row:ri});
+}));
+const PLATS = DATA.accords.matrice.map(p => Object.assign({slug: slug(p.plat)}, p));
+const FPLATS = [];
+CEPS.forEach(c => { if (c.accord) c.accord.split(" ; ").forEach(p => FPLATS.push({plat:p, id:c.id})); });
+FPLATS.sort((a, b) => a.plat.localeCompare(b.plat, "fr"));
+const ASS = DATA.assemblages.liste;
+const GLOSS_SORTED = DATA.glossaire.slice().sort((a, b) => a.terme.localeCompare(b.terme, "fr"));
+
+/* Citations croisées (chemin inverse) */
+const CITE = {}; CEPS.forEach(c => { CITE[c.id] = {apps:[], ass:[], plats:[], bulles:[], seances:[]}; });
+function cite(ids, key, item){ ids.forEach(id => { if (CITE[id] && CITE[id][key].indexOf(item) < 0) CITE[id][key].push(item); }); }
+APPS.forEach(a => cite(mentions(a.cepages), "apps", a));
+ASS.forEach(a => {
+  const ids = [];
+  (a.roles || []).forEach(r => { if (r.c) ids.push(r.c); });
+  (a.variantes || []).forEach(v => v.roles.forEach(r => { if (r.c) ids.push(r.c); }));
+  if (a.texte) mentions(a.texte).forEach(id => ids.push(id));
+  cite(ids, "ass", a);
+});
+PLATS.forEach(p => cite(mentions(p.cepages), "plats", p));
+DATA.bulles.roses.forEach(r => cite(mentions(r.cepages), "bulles", r.style));
+DATA.bulles.vins.forEach(v => cite(mentions(v.cepages), "bulles", v.vin));
+DATA.entrainement.seances.forEach((s, i) => cite(mentions(s.vins.join(" ; ") + " ; " + s.lecon), "seances", i + 1));
+
+/* Texte intégral des fiches pour la recherche */
+CEPS.forEach(c => {
+  const parts = [c.nom, (c.synonymes || []).join(" "), c.ou, c.signature, c.piege, c.accord, c.gouter, c.indNote, (c.marqueurs || []).join(" ")];
+  if (c.indices) parts.push(c.indices.oeil, c.indices.nez, c.indices.bouche);
+  (c.confusions || []).forEach(cf => parts.push(cf.critere));
+  c._txt = norm(parts.filter(Boolean).join(" "));
+});
+
+/* Index de recherche */
+const SIDX = [];
+CEPS.forEach(c => SIDX.push({type:"cep", id:c.id, keys:[c.nom].concat(c.synonymes || [], c.alias || []).map(norm), label:c.nom + ((c.synonymes && c.synonymes.length) ? " (" + c.synonymes.join(", ") + ")" : ""), sub:COLOR_LABEL[c.couleur] + ", niveau " + c.niveau + (c.ajout ? ", ajout" : ""), href:"#cepage-" + c.id}));
+APPS.forEach(a => SIDX.push({type:"app", keys:[norm(a.nom)], label:a.nom, sub:a.region + " : " + a.cepages, href:"#appellation-" + a.slug}));
+ASS.forEach(a => SIDX.push({type:"ass", keys:[norm(a.nom)], label:a.nom, sub:"Grand assemblage", href:"#assemblage-" + a.id}));
+PLATS.forEach(p => SIDX.push({type:"plat", keys:[norm(p.plat)], label:p.plat, sub:p.cepages, href:"#plat-" + p.slug}));
+FPLATS.forEach(p => SIDX.push({type:"plat", keys:[norm(p.plat)], label:p.plat, sub:"Fiche " + BYID[p.id].nom, href:"#cepage-" + p.id}));
+DATA.bulles.roses.forEach(r => SIDX.push({type:"style", keys:[norm(r.style)], label:r.style, sub:"Rosé : " + r.cepages, href:"#bulles"}));
+DATA.bulles.vins.forEach(v => SIDX.push({type:"style", keys:[norm(v.vin)], label:v.vin, sub:"Effervescent : " + v.cepages, href:"#bulles"}));
+DATA.bulles.methodes.forEach(m => SIDX.push({type:"style", keys:[norm("méthode " + m.methode)], label:"Méthode " + m.methode.toLowerCase(), sub:m.principe, href:"#bulles"}));
+DATA.glossaire.forEach(g => SIDX.push({type:"terme", keys:[norm(g.terme)].concat((g.formes || []).map(norm)), label:g.terme, sub:g.def, href:"#terme-" + g.id}));
+
+/* ================= ÉTAT ================= */
+const state = {
+  degTab:"assistant", etTab:"app",
+  cf:{couleur:"tous", famille:"toutes", niveau:"tous", tri:"source", vue:"cartes"},
+  cmp:["", "", ""], cmpPair:0,
+  ts:{blanc:{k:null, d:1}, rouge:{k:null, d:1}},
+  carnet:{couleur:"tous", sel:new Set()},
+  appQ:"", appRegion:"toutes", platQ:""
+};
+const AS = {couleur:null, obs:null, opt:null, none:false};
+const AS_HIST = [];
+
+/* ================= COMPOSANTS ================= */
+const ICONS = {
+  deguster:'<path d="M7 3h10l-1 7a4 4 0 0 1-8 0L7 3z"/><path d="M12 14v6M8 21h8"/>',
+  cepages:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  comparer:'<rect x="3" y="5" width="7" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/>',
+  accords:'<path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 3c-2 2-2.5 6 0 8v10"/>',
+  etiquettes:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+  entrainement:'<path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"/>',
+  methode:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  chev:'<path d="M6 9l6 6 6-6"/>'
+};
+const icon = (n, cls) => '<svg class="ico ' + (cls || "") + '" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + ICONS[n] + "</svg>";
+const NAV = [["deguster","Déguster"],["cepages","Cépages"],["comparer","Comparer"],["accords","Accords"],["etiquettes","Étiquettes"],["entrainement","Entraîner"],["methode","Méthode"]];
+
+function gauge(label, v, note, texte){
+  if (!v) return "";
+  const lo = v[0], hi = v[1]; let segs = "";
+  for (let i = 1; i <= 5; i++) segs += '<span class="seg ' + (i <= lo ? "on" : (i <= hi ? "half" : "off")) + '"></span>';
+  const txt = texte || (lo === hi ? label + " " + lo + "/5" : label + " " + lo + " à " + hi + "/5");
+  const aria = (texte ? texte : (lo === hi ? label + " : " + lo + " sur 5" : label + " : de " + lo + " à " + hi + " sur 5")) + (note ? " (" + note + ")" : "");
+  return '<span class="gauge" role="img" aria-label="' + esc(aria) + '"><span class="g-label" aria-hidden="true">' + esc(txt) + '</span><span class="segs" aria-hidden="true">' + segs + "</span>" + (note ? '<span class="g-note" aria-hidden="true">(' + esc(note) + ")</span>" : "") + "</span>";
+}
+function gauges(c, keys){
+  return (keys || CRIT).map(kl => { const v = rng(c.st && c.st[kl[0]]); return v ? gauge(kl[1], v, (c.stNotes || {})[kl[0]], (c.stTextes || {})[kl[0]]) : ""; }).join("");
+}
+function colorBadge(c){ return '<span class="badge badge-' + c.couleur + '">' + COLOR_LABEL[c.couleur] + "</span>"; }
+function levelBadge(c){ return '<span class="badge">Niveau ' + c.niveau + "</span>" + (c.ajout ? ' <span class="badge badge-ajout">Ajout</span>' : ""); }
+function famName(c){ if (!c.famille) return ""; const f = DATA.familles[c.couleur].find(x => x.id === c.famille); return f ? f.nom : ""; }
+function markers(c){ if (c.marqueurs) return c.marqueurs; const first = String(c.signature || "").split(";")[0]; return first.split(",").map(s => s.trim()).filter(Boolean).slice(0, 3); }
+function cepLink(id, label){ const c = BYID[id]; return c ? '<a href="#cepage-' + id + '">' + esc(label || c.nom) + "</a>" : esc(label || id); }
+let accN = 0;
+function acc(title, body, open, level){
+  const pid = "acc-" + (++accN); const h = level || "h3";
+  return '<div class="acc"><' + h + '><button class="acc-btn" type="button" aria-expanded="' + (open ? "true" : "false") + '" aria-controls="' + pid + '" data-action="acc"><span>' + esc(title) + "</span>" + icon("chev", "chev") + "</button></" + h + '><div class="acc-panel" id="' + pid + '"' + (open ? "" : " hidden") + ">" + body + "</div></div>";
+}
+function tabsHtml(group, items, current){
+  return '<div class="tablist" role="tablist" aria-label="' + esc(group === "deg" ? "Outils de dégustation" : "Étiquettes") + '">' + items.map(it => '<button type="button" class="tab" role="tab" id="tab-' + group + "-" + it[0] + '" aria-selected="' + (it[0] === current ? "true" : "false") + '" aria-controls="panel-' + group + '" tabindex="' + (it[0] === current ? "0" : "-1") + '" data-action="tab" data-group="' + group + '" data-tab="' + it[0] + '">' + esc(it[1]) + "</button>").join("") + "</div>";
+}
+function pairsFor(ids){ const out = []; DATA.paires.forEach((p, i) => { if (ids.indexOf(p.a) >= 0 || ids.indexOf(p.b) >= 0) out.push({p:p, n:i + 1}); }); return out; }
+function pairLinks(ids){ const ps = pairsFor(ids); if (!ps.length) return ""; return '<p class="no-print">Paire de confusion : ' + ps.map(x => '<a href="#paire-' + x.n + '">' + esc(x.p.titre) + "</a>").join(" ; ") + "</p>"; }
+
+/* ================= MODULE DÉGUSTER ================= */
+function viewDeguster(){
+  return '<section aria-labelledby="h-deg"><h2 id="h-deg" tabindex="-1">Déguster</h2>' +
+    tabsHtml("deg", [["assistant","Assistant"],["carnet","Carnet d'indices"],["grille","Grille en 3 temps"]], state.degTab) +
+    '<div id="panel-deg" role="tabpanel" aria-labelledby="tab-deg-' + state.degTab + '">' + degPanel() + "</div></section>";
+}
+function degPanel(){ return state.degTab === "carnet" ? renderCarnet() : (state.degTab === "grille" ? renderGrille() : renderAssistant()); }
+function asTree(){ return DATA.arbres[AS.couleur]; }
+function renderAssistant(){
+  let h = '<div class="assistant">';
+  const trail = [];
+  if (AS.couleur) trail.push("Couleur : " + COLOR_LABEL[AS.couleur]);
+  if (AS.obs != null) trail.push("Observation : " + asTree().questions[AS.obs].q);
+  if (AS.opt != null) trail.push("Profil : " + asTree().questions[AS.obs].options[AS.opt].label);
+  if (trail.length) h += '<div class="trail" aria-label="Réponses données">' + trail.map(t => '<span class="chip">' + esc(t) + "</span>").join("") + "</div>";
+  if (AS.none) {
+    h += '<p class="note-prudence"><strong>Aucune branche ne correspond à ces observations.</strong></p><button type="button" class="btn btn-primary" data-action="open-carnet">Ouvrir le carnet d\'indices</button>';
+  } else if (!AS.couleur) {
+    h += '<h3 id="as-q" tabindex="-1">Quelle est la couleur du vin ?</h3><div class="choice-list"><button type="button" class="btn btn-big btn-blanc" data-action="as-color" data-v="blanc">Blanc</button><button type="button" class="btn btn-big btn-rouge" data-action="as-color" data-v="rouge">Rouge</button></div><p class="muted">Rosés et effervescents : voir Étiquettes.</p>';
+  } else if (AS.obs == null) {
+    h += '<h3 id="as-q" tabindex="-1">Que remarquez-vous ?</h3><p class="lead">Lire de haut en bas et toucher la première description qui s\'applique.</p><div class="choice-list">' +
+      asTree().questions.map((q, i) => '<button type="button" class="btn btn-big" data-action="as-obs" data-i="' + i + '">' + esc(q.q) + "</button>").join("") +
+      '<button type="button" class="btn btn-big btn-ghost" data-action="as-none">Aucune de ces descriptions</button></div>';
+  } else if (AS.opt == null) {
+    const q = asTree().questions[AS.obs];
+    h += '<h3 id="as-q" tabindex="-1">Quel profil correspond le mieux ?</h3><div class="choice-list">' +
+      q.options.map((o, i) => '<button type="button" class="btn btn-big" data-action="as-opt" data-i="' + i + '">' + esc(o.label) + "</button>").join("") +
+      '<button type="button" class="btn btn-big btn-ghost" data-action="as-none">Aucun de ces profils</button></div>';
+  } else {
+    h += asResult();
+  }
+  if (AS.couleur || AS.none) h += '<div class="row-btns"><button type="button" class="btn" data-action="as-back">Étape précédente</button><button type="button" class="btn" data-action="as-reset">Recommencer</button></div>';
+  return h + "</div>";
+}
+function asResult(){
+  const q = asTree().questions[AS.obs], o = q.options[AS.opt];
+  let h = '<h3 id="as-q" tabindex="-1">Cépages compatibles</h3><p class="muted">Indices concordants : ' + esc(q.q.replace(/\s*\?$/, "")) + " ; " + esc(o.label) + ".</p>";
+  h += '<div class="' + (o.cepages.length > 1 ? "two-col" : "") + '">' + o.cepages.map(id => {
+    const c = BYID[id];
+    return '<div class="card is-' + c.couleur + '"><h4 style="margin-top:0">' + cepLink(id) + (o.precision ? " <span class=\"muted\">(" + esc(o.precision) + ")</span>" : "") + "</h4>" +
+      (o.departage && o.departage[id] ? "<p><strong>Pour départager :</strong> " + E(o.departage[id], {self:id}) + "</p>" : '<p class="muted">' + esc(markers(c).join(" · ")) + "</p>") +
+      '<a class="btn" href="#cepage-' + id + '">Ouvrir la fiche</a></div>';
+  }).join("") + "</div>";
+  const sib = q.options.filter((x, i) => i !== AS.opt);
+  if (sib.length) h += "<h4>Autres profils de la même observation</h4><ul class=\"plain-list\">" + sib.map(s => "<li>" + esc(s.label) + " : " + s.cepages.map(id => cepLink(id)).join(", ") + (s.precision ? " (" + esc(s.precision) + ")" : "") + "</li>").join("") + "</ul>";
+  h += pairLinks(o.cepages);
+  if (asTree().note) h += '<p class="note-prudence">' + E(asTree().note) + "</p>";
+  h += '<p class="note-prudence">' + E(PRUDENCE, {noTerms:true}) + "</p>";
+  return h;
+}
+function asSet(changes){ AS_HIST.push(Object.assign({}, AS)); Object.assign(AS, changes); refreshDeg(true); }
+
+function renderCarnet(){
+  const cc = state.carnet.couleur;
+  const visible = DATA.puces.filter(p => cc === "tous" || p.ceps.some(id => BYID[id].couleur === cc));
+  const groups = [["oeil","Œil"],["nez","Nez"],["bouche","Bouche"]];
+  let h = '<p class="note-prudence"><strong>Rappel :</strong> ' + E(PRUDENCE, {noTerms:true}) + "</p>";
+  h += '<fieldset><legend>Couleur</legend><div class="chips">' + [["tous","Les deux"],["blanc","Blanc"],["rouge","Rouge"]].map(x => '<label class="check-chip"><input type="radio" name="carnet-couleur" value="' + x[0] + '" data-change="carnet-couleur"' + (cc === x[0] ? " checked" : "") + "><span>" + x[1] + "</span></label>").join("") + "</div></fieldset>";
+  groups.forEach(g => {
+    const ps = visible.filter(p => p.g === g[0]);
+    if (!ps.length) return;
+    h += "<fieldset><legend>" + g[1] + '</legend><div class="chips">' + ps.map(p => '<label class="check-chip"><input type="checkbox" value="' + p.id + '" data-change="puce"' + (state.carnet.sel.has(p.id) ? " checked" : "") + "><span>" + esc(p.label) + (p.origine ? ' <span class="origin">' + esc(p.origine) + "</span>" : "") + "</span></label>").join("") + "</div></fieldset>";
+  });
+  h += '<div class="row-btns"><button type="button" class="btn" data-action="carnet-reset">Tout décocher</button></div>';
+  h += '<h3>Cépages compatibles</h3><div id="carnet-res" aria-live="polite">' + carnetResults() + "</div>";
+  return h;
+}
+function carnetResults(){
+  const cc = state.carnet.couleur;
+  if (!state.carnet.sel.size) return '<p class="muted">Cochez au moins un indice.</p>';
+  const score = {};
+  DATA.puces.forEach(p => { if (!state.carnet.sel.has(p.id)) return; p.ceps.forEach(id => { if (cc !== "tous" && BYID[id].couleur !== cc) return; (score[id] = score[id] || []).push(p.label); }); });
+  const list = Object.keys(score).map(id => ({id:id, n:score[id].length, ind:score[id]}));
+  if (!list.length) return '<p class="muted">Aucun cépage ne réunit ces indices.</p>';
+  list.sort((a, b) => b.n - a.n || ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  const shown = []; let i = 0;
+  while (i < list.length && shown.length < 5) { const n = list[i].n; while (i < list.length && list[i].n === n) { shown.push(list[i]); i++; } }
+  const byN = {}; shown.forEach(x => { (byN[x.n] = byN[x.n] || []).push(x); });
+  return Object.keys(byN).map(Number).sort((a, b) => b - a).map(n => '<div class="res-group"><h4>' + n + " indice" + (n > 1 ? "s" : "") + " concordant" + (n > 1 ? "s" : "") + '</h4><ul class="plain-list">' + byN[n].map(x => "<li>Compatible avec " + cepLink(x.id) + ' <span class="badge badge-' + BYID[x.id].couleur + '">' + COLOR_LABEL[BYID[x.id].couleur] + '</span><br><span class="muted">Indices : ' + esc(x.ind.join(", ")) + "</span></li>").join("") + "</ul></div>").join("");
+}
+function renderGrille(){
+  const M = DATA.methode; const ctx = {used:new Set()};
+  return '<p class="lead">' + E(M.lead, ctx) + '</p><div class="table-wrap"><table><caption class="sr-only">Grille en trois temps</caption><thead><tr><th scope="col">Temps</th><th scope="col">Regarder</th><th scope="col">Ce que ça dit</th></tr></thead><tbody>' +
+    M.grille.map(r => '<tr><th scope="row">' + esc(r.temps) + "</th><td>" + E(r.regarder, ctx) + "</td><td>" + E(r.dit, ctx) + "</td></tr>").join("") + "</tbody></table></div><p>" + E(M.notes, ctx) + '</p><p><a href="#methode">Méthode complète et glossaire</a></p>';
+}
+function refreshDeg(focusQ){
+  const p = $("#panel-deg"); if (!p) return;
+  p.innerHTML = degPanel();
+  p.setAttribute("aria-labelledby", "tab-deg-" + state.degTab);
+  if (focusQ) { const q = $("#as-q"); if (q) q.focus(); }
+}
+
+/* ================= MODULE CÉPAGES ================= */
+function viewCepages(){
+  const cf = state.cf;
+  const opt = (v, l, cur) => '<option value="' + v + '"' + (v === cur ? " selected" : "") + ">" + esc(l) + "</option>";
+  return '<section aria-labelledby="h-cep"><h2 id="h-cep" tabindex="-1">Cépages</h2><p class="lead">' + E(DATA.sommaire.perimetre) + "</p>" +
+    '<div class="controls" role="group" aria-label="Filtres et tri">' +
+    '<label>Couleur<select data-change="cf" data-k="couleur">' + opt("tous","Toutes",cf.couleur) + opt("blanc","Blanc",cf.couleur) + opt("rouge","Rouge",cf.couleur) + "</select></label>" +
+    '<label>Famille ou place<select data-change="cf" data-k="famille">' + opt("toutes","Toutes",cf.famille) +
+      '<optgroup label="Blancs : familles de profil">' + DATA.familles.blanc.map(f => opt(f.id, f.nom, cf.famille)).join("") + "</optgroup>" +
+      '<optgroup label="Rouges : du plus léger au plus puissant">' + DATA.familles.rouge.map(f => opt(f.id, f.nom, cf.famille)).join("") + "</optgroup></select></label>" +
+    '<label>Niveau<select data-change="cf" data-k="niveau">' + opt("tous","Tous",cf.niveau) + opt("1","Niveau 1 (fiche)",cf.niveau) + opt("2","Niveau 2 (tableau)",cf.niveau) + opt("ajout","Ajouts",cf.niveau) + "</select></label>" +
+    '<label>Trier par<select data-change="cf" data-k="tri">' + opt("source","Ordre du panorama",cf.tri) + opt("alpha","Alphabétique",cf.tri) + opt("acidite","Acidité",cf.tri) + opt("tanins","Tanins",cf.tri) + opt("corps","Corps",cf.tri) + "</select></label>" +
+    '<button type="button" class="btn" data-action="view-mode" aria-pressed="' + (cf.vue === "tableau" ? "true" : "false") + '">Vue tableau</button>' +
+    '</div><p id="cep-count" class="muted" aria-live="polite"></p><div id="cep-list">' + renderCepList() + "</div></section>";
+}
+function filteredCeps(){
+  const cf = state.cf;
+  let list = CEPS.filter(c => (cf.couleur === "tous" || c.couleur === cf.couleur) && (cf.famille === "toutes" || c.famille === cf.famille) &&
+    (cf.niveau === "tous" || (cf.niveau === "ajout" ? !!c.ajout : String(c.niveau) === cf.niveau)));
+  const val = (c, k) => { const v = rng(c.st && c.st[k]); return v ? v[1] : -1; };
+  if (cf.tri === "alpha") list = list.slice().sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  else if (cf.tri !== "source") list = list.slice().sort((a, b) => val(b, cf.tri) - val(a, cf.tri) || ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  return list;
+}
+function cepCard(c){
+  return '<a class="card cep-card is-' + c.couleur + '" href="#cepage-' + c.id + '"><span class="card-head"><h3>' + esc(c.nom) + '</h3><span class="badges">' + colorBadge(c) + " " + levelBadge(c) + '</span></span><span class="markers">' + esc(markers(c).join(" · ")) + '</span><span class="mini">' + gauges(c, [["acidite","Acidité"],["tanins","Tanins"],["corps","Corps"]]) + "</span></a>";
+}
+function renderCepList(){
+  const list = filteredCeps();
+  setTimeout(() => { const el = $("#cep-count"); if (el) el.textContent = list.length + " cépage" + (list.length > 1 ? "s" : ""); }, 0);
+  if (!list.length) return '<p class="muted">Aucun cépage ne correspond à ces filtres.</p>';
+  if (state.cf.vue === "tableau") {
+    const n = (c, k) => { const v = rng(c.st && c.st[k]); return v ? (v[0] === v[1] ? v[0] + "/5" : v[0] + " à " + v[1] + "/5") : ""; };
+    return '<div class="table-wrap"><table><caption class="sr-only">Cépages</caption><thead><tr><th scope="col">Cépage</th><th scope="col">Couleur</th><th scope="col">Niveau</th><th scope="col">Acidité</th><th scope="col">Tanins</th><th scope="col">Corps</th><th scope="col">Marqueurs</th></tr></thead><tbody>' +
+      list.map(c => '<tr><th scope="row">' + cepLink(c.id) + "</th><td>" + COLOR_LABEL[c.couleur] + "</td><td>" + c.niveau + (c.ajout ? ", ajout" : "") + "</td><td>" + n(c, "acidite") + "</td><td>" + n(c, "tanins") + "</td><td>" + n(c, "corps") + "</td><td>" + esc(markers(c).join(", ")) + "</td></tr>").join("") + "</tbody></table></div>";
+  }
+  return '<div class="grid">' + list.map(cepCard).join("") + "</div>";
+}
+function citeBlock(c){
+  const ci = CITE[c.id]; const parts = [];
+  if (ci.apps.length) parts.push("<p><strong>Appellations :</strong> " + ci.apps.map(a => '<a href="#appellation-' + a.slug + '">' + esc(a.nom) + "</a>").join(", ") + "</p>");
+  if (ci.ass.length) parts.push("<p><strong>Assemblages :</strong> " + ci.ass.map(a => '<a href="#assemblage-' + a.id + '">' + esc(a.nom) + "</a>").join(", ") + "</p>");
+  if (ci.plats.length) parts.push("<p><strong>Recommandé pour :</strong> " + ci.plats.map(p => '<a href="#plat-' + p.slug + '">' + esc(p.plat) + "</a>").join(", ") + "</p>");
+  if (ci.bulles.length) parts.push("<p><strong>Rosés et effervescents :</strong> " + ci.bulles.map(b => '<a href="#bulles">' + esc(b) + "</a>").join(", ") + "</p>");
+  if (ci.seances.length) parts.push("<p><strong>Entraînement :</strong> " + ci.seances.map(n => '<a href="#seance-' + n + '">Séance ' + n + "</a>").join(", ") + "</p>");
+  return parts.length ? acc("Cité dans", parts.join("")) : "";
+}
+function viewFiche(id){
+  const c = BYID[id];
+  if (!c) return '<h2 tabindex="-1">Fiche introuvable</h2><p><a href="#cepages">Voir tous les cépages</a></p>';
+  const nctx = () => ({used:new Set(), self:c.id});
+  const i = ORDER.indexOf(id), prev = BYID[ORDER[i - 1]], next = BYID[ORDER[i + 1]];
+  let h = '<article class="fiche is-' + c.couleur + '" aria-labelledby="h-fiche"><p class="crumbs no-print"><a href="#cepages">Tous les cépages</a></p>' +
+    '<h2 id="h-fiche" tabindex="-1">' + esc(c.nom) + "</h2>" +
+    '<p class="badges">' + colorBadge(c) + " " + levelBadge(c) + (famName(c) ? ' <span class="badge">' + esc(famName(c)) + "</span>" : "") + "</p>";
+  if (c.synonymes && c.synonymes.length) h += '<p class="muted">Autre nom : ' + esc(c.synonymes.join(", ")) + "</p>";
+  if (c.ajout) h += '<p class="note-prudence"><strong>Ajout au périmètre :</strong> ' + E(c.ajout, nctx()) + "</p>";
+  if (c.niveau === 1) {
+    const x = nctx();
+    h += '<section class="card verre" aria-labelledby="h-verre"><h3 id="h-verre">Au verre</h3>' +
+      "<h4>Structure" + (c.stCtx ? " (" + esc(c.stCtx) + ")" : "") + "</h4>" + gauges(c) +
+      '<h4>Indices-signature</h4><dl class="indices">' + [["oeil","Œil"],["nez","Nez"],["bouche","Bouche"]].map(k => c.indices[k[0]] ? "<div><dt>" + k[1] + "</dt><dd>" + E(c.indices[k[0]], x) + "</dd></div>" : "").join("") + "</dl>" +
+      (c.indNote ? "<p>" + E(c.indNote, x) + "</p>" : "") +
+      '<h4>Ne pas confondre avec</h4><ul class="conf">' + c.confusions.map(cf => "<li>" + cepLink(cf.avec, cf.label) + " : " + E(cf.critere, x) + "</li>").join("") + "</ul>" + pairLinks([c.id]) +
+      "</section>";
+    h += acc("Où le trouver", "<p>" + E(c.ou, nctx()) + "</p>", true) +
+      acc("Piège : climat, cave ou style", "<p>" + E(c.piege, nctx()) + "</p>", true) +
+      acc("Accord", "<p>" + E(c.accord, nctx()) + "</p>") +
+      acc("À goûter", "<p>" + E(c.gouter, nctx()) + "</p>");
+  } else {
+    const x = nctx();
+    h += '<section class="card verre" aria-labelledby="h-verre"><h3 id="h-verre">Au verre</h3><p class="muted">Cépage de niveau 2 : fiche courte.</p>' + gauges(c) +
+      '<dl class="indices"><div><dt>Signature</dt><dd>' + E(c.signature, x) + "</dd></div><div><dt>Où</dt><dd>" + E(c.ou, x) + "</dd></div></dl>" + pairLinks([c.id]) + "</section>";
+  }
+  h += citeBlock(c);
+  h += '<div class="pager no-print">' + (prev ? '<a class="btn" href="#cepage-' + prev.id + '" rel="prev">&#8249; ' + esc(prev.nom) + "</a>" : "<span></span>") +
+    '<button type="button" class="btn print-btn" data-action="print">Imprimer la fiche</button>' +
+    (next ? '<a class="btn" href="#cepage-' + next.id + '" rel="next">' + esc(next.nom) + " &#8250;</a>" : "<span></span>") + "</div></article>";
+  return h;
+}
+
+/* ================= MODULE COMPARER ================= */
+function cepOptions(sel){
+  const grp = (label, f) => '<optgroup label="' + esc(label) + '">' + CEPS.filter(f).map(c => '<option value="' + c.id + '"' + (c.id === sel ? " selected" : "") + ">" + esc(c.nom) + "</option>").join("") + "</optgroup>";
+  return '<option value="">Choisir</option>' + grp("Blancs, niveau 1", c => c.couleur === "blanc" && c.niveau === 1) + grp("Blancs, niveau 2", c => c.couleur === "blanc" && c.niveau === 2) + grp("Rouges, niveau 1", c => c.couleur === "rouge" && c.niveau === 1) + grp("Rouges, niveau 2", c => c.couleur === "rouge" && c.niveau === 2);
+}
+function viewComparer(pairN){
+  if (pairN && DATA.paires[pairN - 1]) { const p = DATA.paires[pairN - 1]; state.cmp = [p.a, p.b, ""]; state.cmpPair = pairN; }
+  return '<section aria-labelledby="h-cmp"><h2 id="h-cmp" tabindex="-1">Comparer</h2>' +
+    '<h3>Comparateur</h3><div class="controls">' + [0, 1, 2].map(i => "<label>Cépage " + (i + 1) + (i === 2 ? " (facultatif)" : "") + '<select data-change="cmp" data-i="' + i + '">' + cepOptions(state.cmp[i]) + "</select></label>").join("") + "</div>" +
+    '<div id="cmp-result" aria-live="polite">' + renderCmp() + "</div>" +
+    '<h3>Paires de confusion</h3><p class="lead">Un toucher remplit le comparateur et affiche d\'abord le critère qui tranche.</p><ul class="pair-list">' + DATA.paires.map((p, i) => '<li><a class="btn" href="#paire-' + (i + 1) + '">' + esc(p.titre) + "</a></li>").join("") + "</ul>" +
+    '<h3>Tableaux comparatifs</h3><p class="lead">' + E(DATA.comparatifs.lead, {noTerms:true}) + '</p><div id="ts-blanc">' + renderTS("blanc") + '</div><div id="ts-rouge">' + renderTS("rouge") + "</div></section>";
+}
+function renderCmp(){
+  const ids = state.cmp.filter((v, i, a) => v && a.indexOf(v) === i);
+  if (ids.length < 2) return '<p class="muted">Choisissez au moins deux cépages.</p>';
+  const cs = ids.map(id => BYID[id]);
+  let h = "";
+  let p = state.cmpPair ? DATA.paires[state.cmpPair - 1] : null;
+  if (!(p && ids.length === 2 && ids.indexOf(p.a) >= 0 && ids.indexOf(p.b) >= 0)) p = DATA.paires.find(q => ids.indexOf(q.a) >= 0 && ids.indexOf(q.b) >= 0) || null;
+  if (p) h += '<div class="card crit"><h4 style="margin-top:0">Critère qui tranche : ' + esc(p.titre) + "</h4><p>" + E(p.critere, {only:[p.a, p.b]}) + "</p></div>";
+  let t = '<div class="table-wrap"><table><caption class="sr-only">Comparaison de ' + esc(cs.map(c => c.nom).join(", ")) + '</caption><thead><tr><th scope="col">Critère</th>' + cs.map(c => '<th scope="col">' + cepLink(c.id) + "</th>").join("") + "</tr></thead><tbody>";
+  t += '<tr><th scope="row">Couleur, niveau</th>' + cs.map(c => "<td>" + colorBadge(c) + " " + levelBadge(c) + "</td>").join("") + "</tr>";
+  CRIT.forEach(kl => {
+    const k = kl[0], l = kl[1];
+    const vs = cs.map(c => rng(c.st && c.st[k]));
+    if (vs.every(v => !v)) return;
+    const nums = vs.filter(Boolean).map(v => v[1]);
+    const max = Math.max.apply(null, nums), min = Math.min.apply(null, nums);
+    const diff = nums.length > 1 && max !== min;
+    t += '<tr class="' + (diff ? "diff-row" : "") + '"><th scope="row">' + l + (diff ? '<span class="diff-note">Écart de ' + (max - min) + " point" + (max - min > 1 ? "s" : "") + "</span>" : "") + "</th>" +
+      cs.map((c, i) => { const v = vs[i]; if (!v) return '<td class="muted">Non noté</td>'; const top = diff && v[1] === max; return '<td class="is-' + c.couleur + (top ? " hi" : "") + '">' + gauge(l, v, (c.stNotes || {})[k], (c.stTextes || {})[k]) + (top ? ' <span class="badge">le plus haut</span>' : "") + "</td>"; }).join("") + "</tr>";
+  });
+  t += '<tr><th scope="row">Signature</th>' + cs.map(c => "<td>" + (c.niveau === 1 ? [["oeil","Œil"],["nez","Nez"],["bouche","Bouche"]].filter(k => c.indices[k[0]]).map(k => "<strong>" + k[1] + " :</strong> " + E(c.indices[k[0]], {self:c.id, noTerms:true})).join("<br>") : E(c.signature, {self:c.id, noTerms:true})) + "</td>").join("") + "</tr>";
+  if (cs.some(c => c.accord)) t += '<tr><th scope="row">Accord type</th>' + cs.map(c => "<td>" + (c.accord ? E(c.accord, {self:c.id, noTerms:true}) : "") + "</td>").join("") + "</tr>";
+  t += "</tbody></table></div>";
+  return h + t;
+}
+function renderTS(color){
+  const rows = DATA.comparatifs[color], s = state.ts[color];
+  const cols = color === "blanc" ? [["nom","Cépage"],["a","Acidité /5"],["c","Corps /5"],["sig","Ce qui signe"]] : [["nom","Cépage"],["t","Tanins /5"],["a","Acidité /5"],["sig","Ce qui signe"]];
+  let list = rows.map(r => Object.assign({nom: BYID[r.id].nom}, r));
+  if (s.k) list.sort((x, y) => { const a = x[s.k], b = y[s.k]; return (typeof a === "number" ? a - b : String(a).localeCompare(String(b), "fr")) * s.d; });
+  const title = color === "blanc" ? "Blancs, triés par acidité" : "Rouges, triés par tanins";
+  return "<h4>" + title + '</h4><div class="table-wrap"><table><caption class="sr-only">' + title + "</caption><thead><tr>" + cols.map(c => {
+    const on = s.k === c[0]; const sortTxt = on ? (s.d > 0 ? "ascending" : "descending") : "none";
+    return '<th scope="col" aria-sort="' + sortTxt + '"><button type="button" data-action="sort-table" data-table="' + color + '" data-key="' + c[0] + '">' + esc(c[1]) + ' <span aria-hidden="true">' + (on ? (s.d > 0 ? "&#9650;" : "&#9660;") : "&#8645;") + "</span></button></th>";
+  }).join("") + "</tr></thead><tbody>" + list.map(r => '<tr><th scope="row">' + cepLink(r.id) + "</th>" + cols.slice(1).map(c => c[0] === "sig" ? "<td>" + E(r.sig, {self:r.id, noTerms:true}) + "</td>" : "<td>" + r[c[0]] + (c[0] === "c" && r.cNote ? " (" + esc(r.cNote) + ")" : "") + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+}
+
+/* ================= MODULE ACCORDS ================= */
+function viewAccords(platSlug){
+  const A = DATA.accords; const sel = platSlug ? PLATS.find(p => p.slug === platSlug) : null;
+  return '<section aria-labelledby="h-acc"><h2 id="h-acc" tabindex="-1">Accords</h2><p class="lead">' + E(A.lead) + "</p>" +
+    '<h3>Trouver par plat</h3><div id="plat-detail">' + (sel ? platDetail(sel) : '<p class="muted">Touchez un plat.</p>') + "</div>" +
+    '<label class="field">Filtrer les plats<input type="search" data-input="plat" value="' + esc(state.platQ) + '" autocomplete="off" placeholder="ex. agneau, fromage"></label>' +
+    '<div id="plat-list">' + renderPlatList(sel) + "</div>" +
+    '<h3>Huit principes</h3><div class="grid">' + A.principes.map((p, i) => '<div class="card"><h4 style="margin-top:0">' + (i + 1) + ". " + esc(p.titre) + "</h4><p>" + E(p.texte) + "</p></div>").join("") + "</div></section>";
+}
+function platDetail(p){
+  return '<div class="card crit"><h4 style="margin-top:0">' + esc(p.plat) + "</h4><p><strong>Cépages :</strong> " + E(p.cepages) + "</p><p><strong>Pourquoi :</strong> " + E(p.pourquoi, {noTerms:true}) + '</p><p class="muted">' + esc(p.cat) + "</p></div>";
+}
+function renderPlatList(sel){
+  const q = norm(state.platQ);
+  const mp = PLATS.filter(p => !q || norm(p.plat).indexOf(q) >= 0 || norm(p.cepages).indexOf(q) >= 0);
+  const cats = []; mp.forEach(p => { if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+  let h = cats.map(cat => '<h4>' + esc(cat) + '</h4><div class="plat-btns">' + mp.filter(p => p.cat === cat).map(p => '<a class="btn" href="#plat-' + p.slug + '"' + (sel && sel.slug === p.slug ? ' aria-current="true"' : "") + ">" + esc(p.plat) + "</a>").join("") + "</div>").join("");
+  if (!mp.length) h += '<p class="muted">Aucun plat de la matrice ne correspond.</p>';
+  const fp = FPLATS.filter(p => !q || norm(p.plat).indexOf(q) >= 0);
+  const body = fp.length ? '<ul class="plain-list">' + fp.map(p => "<li>" + esc(p.plat) + " : " + cepLink(p.id) + "</li>").join("") + "</ul>" : '<p class="muted">Aucun plat des fiches ne correspond.</p>';
+  h += q ? "<h4>Plats cités dans les fiches</h4>" + body : acc("Plats cités dans les fiches (" + FPLATS.length + ")", body, false, "h4");
+  return h;
+}
+
+/* ================= MODULE ÉTIQUETTES ================= */
+function viewEtiquettes(sel){
+  return '<section aria-labelledby="h-et"><h2 id="h-et" tabindex="-1">Étiquettes</h2>' +
+    tabsHtml("et", [["app","Appellations"],["ass","Assemblages"],["bulles","Rosés et effervescents"]], state.etTab) +
+    '<div id="panel-et" role="tabpanel" aria-labelledby="tab-et-' + state.etTab + '">' + etPanel(sel) + "</div></section>";
+}
+function etPanel(sel){
+  if (state.etTab === "ass") return renderAss();
+  if (state.etTab === "bulles") return renderBulles();
+  const regions = []; DATA.appellations.rows.forEach(r => { if (regions.indexOf(r.region) < 0) regions.push(r.region); });
+  const a = sel && sel.app ? APPS.find(x => x.slug === sel.app) : null;
+  return '<p class="lead">' + E(DATA.appellations.lead) + "</p>" + (a ? appDetail(a) : "") +
+    '<div class="controls"><label class="grow">Appellation<input type="search" data-input="app" value="' + esc(state.appQ) + '" autocomplete="off" placeholder="ex. Sancerre"></label>' +
+    '<label>Région<select data-change="app-region"><option value="toutes">Toutes</option>' + regions.map(r => '<option value="' + esc(r) + '"' + (state.appRegion === r ? " selected" : "") + ">" + esc(r) + "</option>").join("") + "</select></label></div>" +
+    '<div id="app-list" aria-live="polite">' + renderAppList() + "</div>";
+}
+function appItem(a, grouped){ const info = (grouped ? [] : [a.region]).concat(a.note ? [a.note] : []).join(", "); return '<li><a href="#appellation-' + a.slug + '"><strong>' + esc(a.nom) + "</strong></a>" + (info ? ' <span class="muted">' + esc(info) + "</span>" : "") + "<br>" + E(a.cepages, {noTerms:true}) + "</li>"; }
+function renderAppList(){
+  const q = norm(state.appQ), reg = state.appRegion;
+  const list = APPS.filter(a => (!q || norm(a.nom).indexOf(q) >= 0) && (reg === "toutes" || a.region === reg));
+  if (!list.length) return '<p class="muted">Aucune appellation trouvée.</p>';
+  if (!q && reg === "toutes") {
+    const regions = []; list.forEach(a => { if (regions.indexOf(a.region) < 0) regions.push(a.region); });
+    return regions.map(r => "<h4>" + esc(r) + '</h4><ul class="plain-list">' + list.filter(a => a.region === r).map(a => appItem(a, true)).join("") + "</ul>").join("");
+  }
+  return '<p class="muted">' + list.length + " appellation" + (list.length > 1 ? "s" : "") + '</p><ul class="plain-list">' + list.map(a => appItem(a, reg !== "toutes")).join("") + "</ul>";
+}
+function appDetail(a){
+  const same = APPS.filter(x => x.row === a.row && x.slug !== a.slug);
+  return '<div class="card crit" id="app-detail"><h3 style="margin-top:0">' + esc(a.nom) + '</h3><p class="muted">' + esc(a.region) + (a.note ? ", " + esc(a.note) : "") + "</p><p><strong>Cépages :</strong> " + E(a.cepages) + "</p>" +
+    (same.length ? '<p class="muted">Même ligne du tableau : ' + same.map(x => '<a href="#appellation-' + x.slug + '">' + esc(x.nom) + "</a>").join(", ") + "</p>" : "") + "</div>";
+}
+function renderAss(){
+  const roleList = roles => '<ul class="plain-list">' + roles.map(r => "<li>" + (r.c ? cepLink(r.c, r.label) : esc(r.label)) + " : " + esc(r.role) + "</li>").join("") + "</ul>";
+  return '<p class="lead">' + E(DATA.assemblages.lead) + "</p>" + ASS.map(a => {
+    let b = '<article class="card" id="ass-' + a.id + '" style="margin:12px 0"><h3 style="margin-top:0">' + esc(a.nom) + "</h3>";
+    if (a.variantes) b += a.variantes.map(v => "<h4>" + esc(v.nom) + "</h4>" + roleList(v.roles) + "<p><strong>Au verre :</strong> " + E(v.verre) + "</p>").join("");
+    if (a.roles) b += roleList(a.roles);
+    if (a.texte) b += "<p>" + E(a.texte) + "</p>";
+    if (a.verre) b += "<p><strong>Au verre :</strong> " + E(a.verre) + "</p>";
+    return b + "</article>";
+  }).join("");
+}
+function renderBulles(){
+  const B = DATA.bulles; const ctx = {used:new Set()};
+  return '<p class="lead">' + E(B.lead, ctx) + "</p><h3>Rosés</h3><p>" + E(B.rosesIntro, ctx) + "</p>" +
+    '<div class="table-wrap"><table><caption class="sr-only">Rosés</caption><thead><tr><th scope="col">Style</th><th scope="col">Cépages</th><th scope="col">Au verre</th></tr></thead><tbody>' +
+    B.roses.map(r => '<tr><th scope="row">' + esc(r.style) + "</th><td>" + E(r.cepages, ctx) + "</td><td>" + E(r.verre, ctx) + "</td></tr>").join("") + "</tbody></table></div>" +
+    '<h3>Effervescents</h3><div class="table-wrap"><table><caption class="sr-only">Méthodes</caption><thead><tr><th scope="col">Méthode</th><th scope="col">Principe</th><th scope="col">Au verre</th><th scope="col">Exemples</th></tr></thead><tbody>' +
+    B.methodes.map(m => '<tr><th scope="row">' + E(m.methode, ctx) + "</th><td>" + E(m.principe, ctx) + "</td><td>" + E(m.verre, ctx) + "</td><td>" + E(m.exemples, ctx) + "</td></tr>").join("") + "</tbody></table></div>" +
+    '<div class="table-wrap"><table><caption class="sr-only">Vins effervescents</caption><thead><tr><th scope="col">Vin</th><th scope="col">Cépages</th><th scope="col">Signature</th></tr></thead><tbody>' +
+    B.vins.map(v => '<tr><th scope="row">' + E(v.vin, ctx) + "</th><td>" + E(v.cepages, ctx) + "</td><td>" + E(v.signature, ctx) + "</td></tr>").join("") + "</tbody></table></div>" +
+    '<p class="note-prudence">' + E(B.sucre, ctx) + "</p>";
+}
+function refreshEt(){
+  const p = $("#panel-et"); if (!p) return;
+  p.innerHTML = etPanel(null); p.setAttribute("aria-labelledby", "tab-et-" + state.etTab);
+}
+
+/* ================= MODULE ENTRAÎNEMENT ================= */
+function viewEntrainement(){
+  const T = DATA.entrainement;
+  return '<section aria-labelledby="h-ent"><h2 id="h-ent" tabindex="-1">Entraînement</h2><p class="lead ent-intro">' + E(T.intro) + "</p>" + T.seances.map((s, i) => seanceCard(s, i + 1)).join("") + "</section>";
+}
+function seanceCard(s, n){
+  const ctx = {used:new Set()};
+  return '<article class="card seance" id="seance-' + n + '" aria-labelledby="h-s' + n + '" style="margin:12px 0"><h3 id="h-s' + n + '" style="margin-top:0">Séance ' + n + " : " + esc(s.titre) + "</h3>" +
+    '<h4>À acheter</h4><p class="muted">Cocher une fois acheté.</p><ul class="plain-list">' + s.vins.map((v, j) => { const k = "s" + n + "-v" + j; return '<li><label class="check-line"><input type="checkbox" data-change="store" data-key="' + k + '"' + (store.get(k, false) ? " checked" : "") + "><span>" + esc(v) + "</span></label></li>"; }).join("") + "</ul>" +
+    "<p><strong>Observer :</strong> " + E(s.observer, ctx) + "</p><p><strong>Leçon :</strong> " + E(s.lecon, ctx) + "</p>" +
+    '<label class="check-line"><input type="checkbox" data-change="store" data-key="s' + n + '-done"' + (store.get("s" + n + "-done", false) ? " checked" : "") + "><span>Dégusté</span></label>" +
+    '<label class="field">Notes<textarea data-input="notes" data-key="s' + n + '-notes" rows="4">' + esc(store.get("s" + n + "-notes", "")) + "</textarea></label>" +
+    '<div class="row-btns no-print"><button type="button" class="btn" data-action="copy-list" data-s="' + n + '">Copier la liste d\'achats</button><button type="button" class="btn" data-action="print-seance" data-s="' + n + '">Imprimer la séance</button></div></article>';
+}
+
+/* ================= MODULE MÉTHODE ================= */
+function viewMethode(){
+  const M = DATA.methode; const ctx = {used:new Set()};
+  const caveTable = "<p>" + E(M.caveIntro, ctx) + '</p><div class="table-wrap"><table><caption class="sr-only">Arômes de cave</caption><thead><tr><th scope="col">Origine</th><th scope="col">Marqueurs</th></tr></thead><tbody>' + M.cave.map(r => '<tr><th scope="row">' + E(r.origine, ctx) + "</th><td>" + E(r.marqueurs, ctx) + "</td></tr>").join("") + "</tbody></table></div>";
+  return '<section aria-labelledby="h-met"><h2 id="h-met" tabindex="-1">Méthode</h2><p class="lead">' + E(M.lead, ctx) + "</p>" +
+    acc("Échelle des notes", "<p>" + E(M.notes, {used:new Set()}) + "</p>", true) +
+    acc("Grille en trois temps", renderGrille().replace(/<p><a href="#methode">[^<]*<\/a><\/p>$/, ""), false) +
+    acc("Arômes qui ne viennent pas du raisin", caveTable, false) +
+    '<h3 id="glossaire">Glossaire</h3><dl class="glossaire">' + GLOSS_SORTED.map(g => '<div id="terme-' + g.id + '"><dt>' + esc(g.terme) + "</dt><dd>" + E(g.def, {used:new Set([g.id]), noTerms:true}) + "</dd></div>").join("") + "</dl></section>";
+}
+
+/* ================= ROUTAGE ================= */
+const main = $("#main");
+let firstRoute = true;
+function moduleOf(h){
+  if (/^(cepages|cepage-)/.test(h)) return "cepages";
+  if (/^(comparer|paire-)/.test(h)) return "comparer";
+  if (/^(accords|plat-)/.test(h)) return "accords";
+  if (/^(etiquettes|appellation-|assemblage-|assemblages|bulles)/.test(h)) return "etiquettes";
+  if (/^(entrainement|seance-)/.test(h)) return "entrainement";
+  if (/^(methode|terme-|glossaire)/.test(h)) return "methode";
+  return "deguster";
+}
+function route(){
+  let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = location.hash.slice(1); }
+  if (!h) h = "deguster";
+  const mod = moduleOf(h);
+  let html = "", target = null, title = "";
+  if (h.indexOf("cepage-") === 0) { const c = BYID[h.slice(7)]; html = viewFiche(h.slice(7)); title = c ? c.nom : "Fiche"; }
+  else if (mod === "cepages") { html = viewCepages(); title = "Cépages"; }
+  else if (h.indexOf("paire-") === 0) { html = viewComparer(parseInt(h.slice(6), 10)); title = "Comparer"; }
+  else if (mod === "comparer") { state.cmpPair = 0; html = viewComparer(0); title = "Comparer"; }
+  else if (h.indexOf("plat-") === 0) { html = viewAccords(h.slice(5)); title = "Accords"; target = "plat-detail"; }
+  else if (mod === "accords") { html = viewAccords(null); title = "Accords"; }
+  else if (h.indexOf("appellation-") === 0) { state.etTab = "app"; html = viewEtiquettes({app:h.slice(12)}); title = "Étiquettes"; target = "app-detail"; }
+  else if (h.indexOf("assemblage-") === 0) { state.etTab = "ass"; html = viewEtiquettes(null); title = "Assemblages"; target = "ass-" + h.slice(11); }
+  else if (h === "assemblages") { state.etTab = "ass"; html = viewEtiquettes(null); title = "Assemblages"; }
+  else if (h === "bulles") { state.etTab = "bulles"; html = viewEtiquettes(null); title = "Rosés et effervescents"; }
+  else if (mod === "etiquettes") { state.etTab = "app"; html = viewEtiquettes(null); title = "Étiquettes"; }
+  else if (h.indexOf("seance-") === 0) { html = viewEntrainement(); title = "Entraînement"; target = h; }
+  else if (mod === "entrainement") { html = viewEntrainement(); title = "Entraînement"; }
+  else if (h.indexOf("terme-") === 0) { html = viewMethode(); title = "Méthode"; target = h; }
+  else if (mod === "methode") { html = viewMethode(); title = "Méthode"; if (h === "glossaire") target = "glossaire"; }
+  else { html = viewDeguster(); title = "Déguster"; }
+  hideTip(); hideSR();
+  main.innerHTML = html;
+  document.title = title + " · Panorama des cépages";
+  $$("#tabbar a").forEach(a => { if (a.dataset.mod === mod) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const tEl = target ? document.getElementById(target) : null;
+  if (tEl) { if (tEl.scrollIntoView) tEl.scrollIntoView({block:"start"}); if (!tEl.hasAttribute("tabindex")) tEl.setAttribute("tabindex", "-1"); if (!firstRoute) tEl.focus({preventScroll:true}); }
+  else { window.scrollTo(0, 0); if (!firstRoute) { const hd = main.querySelector("h2"); if (hd) hd.focus({preventScroll:true}); } }
+  firstRoute = false;
+}
+
+/* ================= RECHERCHE GLOBALE ================= */
+const qInput = $("#q"), sr = $("#search-results");
+const GROUPS = [["cep","Cépages"],["app","Appellations"],["ass","Assemblages"],["plat","Plats"],["style","Rosés et effervescents"],["terme","Termes"],["txt","Mentionné dans une fiche"]];
+function searchAll(v){
+  const res = {}; GROUPS.forEach(g => { res[g[0]] = []; });
+  SIDX.forEach(e => { if (e.keys.some(k => k.indexOf(v) >= 0)) res[e.type].push({e:e, s:e.keys.some(k => k.indexOf(v) === 0) ? 0 : 1}); });
+  const found = res.cep.map(x => x.e.id);
+  CEPS.forEach(c => { if (found.indexOf(c.id) < 0 && c._txt.indexOf(v) >= 0) res.txt.push({e:{label:c.nom, sub:COLOR_LABEL[c.couleur] + ", le terme figure dans la fiche", href:"#cepage-" + c.id}, s:1}); });
+  GROUPS.forEach(g => { res[g[0]].sort((a, b) => a.s - b.s || a.e.label.localeCompare(b.e.label, "fr")); });
+  return res;
+}
+function doSearch(){
+  const v = norm(qInput.value.trim());
+  if (v.length < 2) { hideSR(); return; }
+  const res = searchAll(v); let html = "", n = 0;
+  GROUPS.forEach(g => { const l = res[g[0]].slice(0, 6); if (!l.length) return; n += l.length;
+    html += '<div class="sr-group" role="group" aria-label="' + g[1] + '"><h2>' + g[1] + "</h2>" + l.map(x => '<a class="sr-item" href="' + x.e.href + '">' + esc(x.e.label) + '<span class="sr-sub">' + esc(x.e.sub) + "</span></a>").join("") + "</div>"; });
+  sr.innerHTML = n ? html : '<p class="sr-item muted">Aucun résultat.</p>';
+  sr.hidden = false; qInput.setAttribute("aria-expanded", "true");
+}
+function hideSR(){ sr.hidden = true; qInput.setAttribute("aria-expanded", "false"); }
+qInput.addEventListener("input", debounce(doSearch, 160));
+qInput.addEventListener("focus", () => { if (qInput.value.trim().length >= 2) doSearch(); });
+qInput.addEventListener("keydown", e => {
+  if (e.key === "Escape") { hideSR(); }
+  else if (e.key === "ArrowDown") { const f = sr.querySelector("a"); if (!sr.hidden && f) { e.preventDefault(); f.focus(); } }
+  else if (e.key === "Enter") { doSearch(); const f = sr.querySelector("a"); if (f) { e.preventDefault(); location.hash = f.getAttribute("href"); hideSR(); qInput.blur(); } }
+});
+sr.addEventListener("keydown", e => {
+  const links = $$("a", sr); const i = links.indexOf(document.activeElement);
+  if (e.key === "ArrowDown" && i < links.length - 1) { e.preventDefault(); links[i + 1].focus(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); if (i > 0) links[i - 1].focus(); else qInput.focus(); }
+  else if (e.key === "Escape") { hideSR(); qInput.focus(); }
+});
+sr.addEventListener("click", e => { if (e.target.closest("a")) { hideSR(); } });
+document.addEventListener("click", e => { if (!e.target.closest(".search")) hideSR(); });
+
+/* ================= INFOBULLES DU GLOSSAIRE ================= */
+const tip = $("#tooltip"); let tipFor = null;
+function showTip(el){
+  const g = GLOSS[el.dataset.term]; if (!g) return;
+  tip.innerHTML = "<strong>" + esc(g.terme) + "</strong> : " + esc(g.def);
+  tip.hidden = false; tipFor = el;
+  const r = el.getBoundingClientRect();
+  const w = Math.min(290, window.innerWidth - 16);
+  let left = r.left + window.scrollX; if (left + w > window.scrollX + window.innerWidth - 8) left = window.scrollX + window.innerWidth - 8 - w;
+  tip.style.left = Math.max(8, left) + "px"; tip.style.top = (r.bottom + window.scrollY + 6) + "px";
+}
+function hideTip(){ tip.hidden = true; tipFor = null; }
+document.addEventListener("mouseover", e => { const t = e.target.closest && e.target.closest(".term"); if (t) showTip(t); });
+document.addEventListener("mouseout", e => { const t = e.target.closest && e.target.closest(".term"); if (t && t === tipFor && !t.contains(e.relatedTarget)) hideTip(); });
+document.addEventListener("focusin", e => { const t = e.target.closest && e.target.closest(".term"); if (t) showTip(t); });
+document.addEventListener("focusout", e => { const t = e.target.closest && e.target.closest(".term"); if (t && t === tipFor) hideTip(); });
+
+/* ================= ÉCRAN BLANC, THÈME, MESSAGES ================= */
+const white = $("#white-screen"); let whiteReturn = null;
+function openWhite(){ whiteReturn = document.activeElement; white.hidden = false; white.focus(); }
+function closeWhite(){ white.hidden = true; if (whiteReturn && whiteReturn.focus) whiteReturn.focus(); }
+white.addEventListener("click", closeWhite);
+function effectiveTheme(){ const t = document.documentElement.getAttribute("data-theme"); if (t) return t; return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light"; }
+function applyTheme(t){ if (t) document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme"); const b = $("#btn-theme"); if (b) b.setAttribute("aria-label", effectiveTheme() === "dark" ? "Passer au thème clair" : "Passer au thème sombre"); }
+applyTheme(store.get("theme", null));
+const toastEl = $("#toast"); let toastT;
+function toast(msg, ms){ toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("show"), ms || 2200); }
+function doPrint(){
+  let framed = false; try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  try { window.print(); } catch (e) {}
+  if (framed) toast("Impression bloquée dans cet affichage : ouvrez le fichier HTML dans le navigateur.", 5000);
+}
+function copyText(txt){
+  const fallback = () => { const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "absolute"; ta.style.left = "-9999px"; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; } document.body.removeChild(ta); toast(ok ? "Liste copiée" : "Copie impossible : sélectionnez la liste à la main"); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast("Liste copiée"), fallback); else fallback();
+}
+
+/* ================= ÉVÉNEMENTS ================= */
+const ACTIONS = {
+  acc(b){ const open = b.getAttribute("aria-expanded") === "true"; b.setAttribute("aria-expanded", open ? "false" : "true"); const p = document.getElementById(b.getAttribute("aria-controls")); if (p) p.hidden = open; },
+  tab(b){ const g = b.dataset.group, t = b.dataset.tab; $$('[role="tab"][data-group="' + g + '"]').forEach(x => { const on = x === b; x.setAttribute("aria-selected", on ? "true" : "false"); x.tabIndex = on ? 0 : -1; }); if (g === "deg") { state.degTab = t; refreshDeg(false); } else { state.etTab = t; refreshEt(); } },
+  "as-color"(b){ asSet({couleur:b.dataset.v, obs:null, opt:null, none:false}); },
+  "as-obs"(b){ asSet({obs:parseInt(b.dataset.i, 10), opt:null, none:false}); },
+  "as-opt"(b){ asSet({opt:parseInt(b.dataset.i, 10), none:false}); },
+  "as-none"(){ asSet({none:true}); },
+  "as-back"(){ const prev = AS_HIST.pop(); Object.assign(AS, prev || {couleur:null, obs:null, opt:null, none:false}); refreshDeg(true); },
+  "as-reset"(){ AS_HIST.length = 0; Object.assign(AS, {couleur:null, obs:null, opt:null, none:false}); refreshDeg(true); },
+  "open-carnet"(){ state.degTab = "carnet"; $$('[role="tab"][data-group="deg"]').forEach(x => { const on = x.dataset.tab === "carnet"; x.setAttribute("aria-selected", on ? "true" : "false"); x.tabIndex = on ? 0 : -1; }); refreshDeg(false); const t = $("#tab-deg-carnet"); if (t) t.focus(); },
+  "carnet-reset"(){ state.carnet.sel.clear(); refreshDeg(false); },
+  "view-mode"(b){ state.cf.vue = state.cf.vue === "tableau" ? "cartes" : "tableau"; b.setAttribute("aria-pressed", state.cf.vue === "tableau" ? "true" : "false"); $("#cep-list").innerHTML = renderCepList(); },
+  "sort-table"(b){ const s = state.ts[b.dataset.table], k = b.dataset.key; if (s.k !== k) { s.k = k; s.d = (k === "nom" || k === "sig") ? 1 : -1; } else s.d *= -1; $("#ts-" + b.dataset.table).innerHTML = renderTS(b.dataset.table); const nb = $('#ts-' + b.dataset.table + ' button[data-key="' + k + '"]'); if (nb) nb.focus(); },
+  "copy-list"(b){ const n = parseInt(b.dataset.s, 10), s = DATA.entrainement.seances[n - 1]; copyText("Séance " + n + " : " + s.titre + "\n" + s.vins.map(v => "- " + v).join("\n")); },
+  "print-seance"(b){ $$(".print-target").forEach(x => x.classList.remove("print-target")); const card = document.getElementById("seance-" + b.dataset.s); document.body.classList.add("print-one"); if (card) card.classList.add("print-target"); doPrint(); },
+  print(){ document.body.classList.remove("print-one"); doPrint(); },
+  white(){ openWhite(); },
+  theme(){ const nt = effectiveTheme() === "dark" ? "light" : "dark"; applyTheme(nt); store.set("theme", nt); }
+};
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-action]");
+  if (t && ACTIONS[t.dataset.action]) { ACTIONS[t.dataset.action](t, e); return; }
+  const term = e.target.closest(".term");
+  if (term) { if (tipFor === term && !tip.hidden) hideTip(); else showTip(term); }
+  else if (!e.target.closest("#tooltip")) hideTip();
+});
+window.addEventListener("afterprint", () => { document.body.classList.remove("print-one"); $$(".print-target").forEach(x => x.classList.remove("print-target")); });
+document.addEventListener("keydown", e => {
+  if (!white.hidden && (e.key === "Escape" || e.key === "Enter" || e.key === " ")) { e.preventDefault(); closeWhite(); return; }
+  if (e.key === "Escape") hideTip();
+  const term = e.target.closest && e.target.closest(".term");
+  if (term && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); if (tipFor === term && !tip.hidden) hideTip(); else showTip(term); }
+  const tab = e.target.closest && e.target.closest('[role="tab"]');
+  if (tab && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+    const tabs = $$('[role="tab"][data-group="' + tab.dataset.group + '"]'); let i = tabs.indexOf(tab);
+    i = (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length; tabs[i].focus(); ACTIONS.tab(tabs[i]);
+  }
+});
+document.addEventListener("change", e => {
+  const t = e.target, k = t.dataset ? t.dataset.change : null; if (!k) return;
+  if (k === "cf") { state.cf[t.dataset.k] = t.value; $("#cep-list").innerHTML = renderCepList(); }
+  else if (k === "cmp") { state.cmp[parseInt(t.dataset.i, 10)] = t.value; $("#cmp-result").innerHTML = renderCmp(); }
+  else if (k === "carnet-couleur") { state.carnet.couleur = t.value; const keep = new Set(); state.carnet.sel.forEach(id => { const p = DATA.puces.find(x => x.id === id); if (p && (t.value === "tous" || p.ceps.some(c => BYID[c].couleur === t.value))) keep.add(id); }); state.carnet.sel = keep; refreshDeg(false); const r = $('input[name="carnet-couleur"][value="' + t.value + '"]'); if (r) r.focus(); }
+  else if (k === "puce") { if (t.checked) state.carnet.sel.add(t.value); else state.carnet.sel.delete(t.value); $("#carnet-res").innerHTML = carnetResults(); }
+  else if (k === "store") { store.set(t.dataset.key, t.checked); }
+  else if (k === "app-region") { state.appRegion = t.value; $("#app-list").innerHTML = renderAppList(); }
+});
+const onAppInput = debounce(v => { state.appQ = v; const l = $("#app-list"); if (l) l.innerHTML = renderAppList(); }, 120);
+const onPlatInput = debounce(v => { state.platQ = v; const l = $("#plat-list"); if (l) l.innerHTML = renderPlatList(null); }, 120);
+const onNotes = debounce((k, v) => store.set(k, v), 300);
+document.addEventListener("input", e => {
+  const t = e.target, k = t.dataset ? t.dataset.input : null; if (!k) return;
+  if (k === "app") onAppInput(t.value);
+  else if (k === "plat") onPlatInput(t.value);
+  else if (k === "notes") onNotes(t.dataset.key, t.value);
+});
+
+/* ================= DÉMARRAGE ================= */
+$("#tabbar").innerHTML = NAV.map(n => '<a href="#' + n[0] + '" data-mod="' + n[0] + '">' + icon(n[0]) + "<span>" + n[1] + "</span></a>").join("");
+window.addEventListener("hashchange", route);
+route();
+window.__PANORAMA__ = {DATA:DATA, E:E, mentions:mentions, searchAll:searchAll, APPS:APPS, CITE:CITE, AS:AS, state:state, carnetResults:carnetResults};
+})();
+</script>
+</body>
+</html>
